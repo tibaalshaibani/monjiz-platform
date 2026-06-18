@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المستشار الوقفي - وزارة الأوقاف العمانية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a2f1a 0%, #051f0f 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        /* زخارف إسلامية في الخلفية */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.04"><path fill="%23F4C430" d="M50,0 L61.8,38.2 L100,38.2 L69.1,61.8 L80.9,100 L50,77.2 L19.1,100 L30.9,61.8 L0,38.2 L38.2,38.2 L50,0 Z"/></svg>');
+            background-repeat: repeat;
+            background-size: 60px;
+            pointer-events: none;
+        }
+
+        /* الحاوية الرئيسية */
+        .advisor-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(2px);
+            border-radius: 60px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            border: 1px solid rgba(244, 196, 48, 0.3);
+        }
+
+        /* الهيدر الرسمي */
+        .advisor-header {
+            background: linear-gradient(135deg, #0e4b2e, #06381f);
+            padding: 30px 45px;
+            border-bottom: 4px solid #F4C430;
+            text-align: center;
+            position: relative;
+        }
+
+        .advisor-header h1 {
+            color: white;
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .advisor-header h1 i {
+            color: #F4C430;
+            margin-left: 12px;
+        }
+
+        .advisor-header p {
+            color: #d4e6d4;
+            font-size: 16px;
+        }
+
+        .trust-badge {
+            position: absolute;
+            left: 45px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(244, 196, 48, 0.2);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #F4C430;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* المحتوى الرئيسي */
+        .advisor-content {
+            padding: 50px 50px 60px;
+        }
+
+        /* الأسئلة خطوة بخطوة */
+        .step-container {
+            display: none;
+            animation: fadeInUp 0.5s ease;
+        }
+
+        .step-container.active-step {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .step-title {
+            font-size: 28px;
+            font-weight: 800;
+            color: #145A32;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-subtitle {
+            color: #6b8c6b;
+            margin-bottom: 35px;
+            font-size: 16px;
+            border-right: 3px solid #F4C430;
+            padding-right: 15px;
+        }
+
+        /* خيارات على شكل بطاقات */
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .advisor-card {
+            background: white;
+            border: 2px solid #e2e8db;
+            border-radius: 32px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .advisor-card:hover {
+            transform: translateY(-8px);
+            border-color: #F4C430;
+            box-shadow: 0 20px 40px rgba(244, 196, 48, 0.2);
+        }
+
+        .advisor-card.selected {
+            background: linear-gradient(135deg, #FEF9E6, #FFF8E7);
+            border-color: #F4C430;
+            box-shadow: 0 10px 30px rgba(244, 196, 48, 0.3);
+        }
+
+        .advisor-card.selected::after {
+            content: "✓";
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            background: #F4C430;
+            color: #145A32;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* بطاقة المبلغ المخصص - تصميم مختلف قليلاً */
+        .advisor-card.custom-card {
+            background: linear-gradient(135deg, #f8fbf5, #f0f5ea);
+            border-style: dashed;
+        }
+
+        .custom-amount-input {
+            margin-top: 15px;
+            display: none;
+            width: 100%;
+        }
+
+        .custom-amount-input input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #F4C430;
+            border-radius: 25px;
+            font-family: 'Cairo';
+            font-size: 16px;
+            text-align: center;
+            background: white;
+        }
+
+        .advisor-card.custom-card.selected .custom-amount-input {
+            display: block;
+        }
+
+        .card-icon {
+            font-size: 52px;
+            color: #F4C430;
+            margin-bottom: 18px;
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 800;
+            color: #145A32;
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: #7a8f7a;
+        }
+
+        /* شريط التقدم */
+        .progress-tracker {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 50px;
+            background: #f0f4ec;
+            padding: 15px 30px;
+            border-radius: 80px;
+        }
+
+        .progress-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600;
+            color: #8fa08f;
+        }
+
+        .progress-step.active {
+            color: #145A32;
+        }
+
+        .progress-step .step-num {
+            width: 40px;
+            height: 40px;
+            background: #dce6d4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .progress-step.active .step-num {
+            background: #F4C430;
+            color: #145A32;
+        }
+
+        /* الأزرار */
+        .nav-buttons {
+			display: grid;
+			grid-template-columns: 1fr auto 1fr;
+			align-items: center;
+			gap: 20px;
+		}
+
+		.btn-prev {
+			justify-self: end;
+		}
+
+		.btn-reset {
+			justify-self: center;
+		}
+
+		.btn-next {
+			justify-self: start;
+		}
+
+        .btn-prev, .btn-next, .btn-reset {
+            padding: 14px 35px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-prev {
+            background: #e0e8dc;
+            color: #2f5a2f;
+        }
+
+        .btn-next {
+            background: #145A32;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #F4C430;
+            color: #145A32;
+        }
+
+        .btn-reset {
+            background: transparent;
+            border: 2px solid #F4C430;
+            color: #145A32;
+        }
+
+        /* نتيجة المستشار */
+        .result-card {
+            background: linear-gradient(135deg, #FEF9E6, #FFF7E0);
+            border-radius: 48px;
+            padding: 40px;
+            margin-top: 40px;
+            border: 1px solid #F4C430;
+            text-align: center;
+        }
+
+        .result-badge {
+            display: inline-block;
+            background: #145A32;
+            color: #F4C430;
+            padding: 8px 25px;
+            border-radius: 40px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        .result-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: #145A32;
+            margin-bottom: 20px;
+        }
+
+        .result-description {
+            font-size: 18px;
+            color: #3a5a3a;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .result-action {
+            display: inline-flex;
+            background: #F4C430;
+            color: #145A32;
+            padding: 14px 40px;
+            border-radius: 40px;
+            font-weight: 700;
+            text-decoration: none;
+            gap: 12px;
+            transition: 0.2s;
+        }
+
+        .result-action:hover {
+            background: #145A32;
+            color: #F4C430;
+        }
+
+        @media (max-width: 800px) {
+            .advisor-content { padding: 30px 20px; }
+            .progress-tracker { flex-direction: column; gap: 12px; align-items: center; }
+            .trust-badge { position: static; transform: none; margin-top: 15px; display: inline-block; }
+            .advisor-header { text-align: center; }
+        }
+		
+		/* ===== Modal ===== */
+		.modal {
+			display: none;
+			position: fixed;
+			inset: 0;
+			background: rgba(0,0,0,0.5);
+			backdrop-filter: blur(4px);
+			justify-content: center;
+			align-items: center;
+			z-index: 9999;
+		}
+
+		.modal-box {
+			background: linear-gradient(135deg, #ffffff, #f8fbf5);
+			padding: 35px 25px;
+			border-radius: 30px;
+			text-align: center;
+			width: 320px;
+			border: 1px solid #F4C430;
+			box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+			animation: fadeInUp 0.3s ease;
+		}
+
+		.modal-icon {
+			font-size: 45px;
+			color: #F4C430;
+			margin-bottom: 15px;
+		}
+
+		.modal-text {
+			font-size: 16px;
+			color: #145A32;
+			margin-bottom: 25px;
+			line-height: 1.6;
+		}
+
+		.modal-btn {
+			background: #145A32;
+			color: white;
+			border: none;
+			padding: 10px 30px;
+			border-radius: 30px;
+			font-weight: bold;
+			cursor: pointer;
+		}
+
+		.modal-btn:hover {
+			background: #F4C430;
+			color: #145A32;
+		}
+    </style>
+</head>
+<body>
+
+<div class="advisor-container">
+    <div class="advisor-header">
+        <h1><i class="fas fa-robot"></i> المستشار الوقفي</h1>
+        <p>نظام ذكاء اصطناعي يرشدك إلى نوع الوقف المناسب لك بناءً على إمكانياتك واهتماماتك</p>
+        <div class="trust-badge">
+            <i class="fas fa-shield-alt"></i> معتمد من وزارة الأوقاف
+        </div>
+    </div>
+
+    <div class="advisor-content">
+        <!-- شريط التقدم -->
+        <div class="progress-tracker">
+            <div class="progress-step active" id="step1Prog">
+                <div class="step-num">1</div>
+                <span>الميزانية </span>
+            </div>
+            <div class="progress-step" id="step2Prog">
+                <div class="step-num">2</div>
+                <span>الاهتمامات </span>
+            </div>
+            <div class="progress-step" id="step3Prog">
+                <div class="step-num">3</div>
+                <span>الهدف </span>
+            </div>
+            <div class="progress-step" id="step4Prog">
+                <div class="step-num">4</div>
+                <span>النتيجة </span>
+            </div>
+        </div>
+
+        <!-- الخطوة 1: الميزانية -->
+        <div class="step-container active-step" id="step1">
+            <div class="step-title">
+                <i class="fas fa-coins" style="color: #F4C430;"></i>
+                كم تريد أن توقف؟
+            </div>
+            <div class="step-subtitle">اختر المبلغ الذي ترغب في تخصيصه للوقف </div>
+            <div class="options-grid" id="budgetOptions">
+                <div class="advisor-card" data-budget="small">
+                    <div class="card-icon"><i class="fas fa-seedling"></i></div>
+                    <div class="card-title">أقل من 500 ريال</div>
+                    <div class="card-desc">بداية مباركة – مساهمة بسيطة</div>
+                </div>
+                <div class="advisor-card" data-budget="medium">
+                    <div class="card-icon"><i class="fas fa-tree"></i></div>
+                    <div class="card-title">500 – 5000 ريال</div>
+                    <div class="card-desc">وقف متوسط – أثر مستدام</div>
+                </div>
+                <div class="advisor-card" data-budget="large">
+                    <div class="card-icon"><i class="fas fa-hand-holding-heart"></i></div>
+                    <div class="card-title">أكثر من 5000 ريال</div>
+                    <div class="card-desc">وقف كبير – مؤسسة خيرية دائمة</div>
+                </div>
+                <div class="advisor-card" data-budget="legacy">
+                    <div class="card-icon"><i class="fas fa-building"></i></div>
+                    <div class="card-title">وقف عقاري / استثماري</div>
+                    <div class="card-desc">أرض، مبنى، أو أسهم</div>
+                </div>
+                <!-- خيار المبلغ المخصص -->
+                <div class="advisor-card custom-card" data-budget="custom" id="customBudgetCard">
+                    <div class="card-icon"><i class="fas fa-sliders-h"></i></div>
+                    <div class="card-title">مبلغ مخصص</div>
+                    <div class="card-desc">أدخل المبلغ الذي تريده بحرية</div>
+                    <div class="custom-amount-input">
+                        <input type="number" id="customAmount" placeholder="أدخل المبلغ (ريال عماني)" min="1" step="1">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الخطوة 2: الاهتمامات -->
+        <div class="step-container" id="step2">
+            <div class="step-title">
+                <i class="fas fa-heart" style="color: #F4C430;"></i>
+                أي المجالات تفضّل؟
+            </div>
+            <div class="step-subtitle">اختر المجال الذي ترغب في دعمه (يمكنك اختيار أكثر من مجال)</div>
+            <div class="options-grid" id="interestOptions">
+                <div class="advisor-card" data-interest="education">
+                    <div class="card-icon"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="card-title">تعليمي</div>
+                    <div class="card-desc">مدارس، جامعات، منح دراسية</div>
+                </div>
+                <div class="advisor-card" data-interest="health">
+                    <div class="card-icon"><i class="fas fa-hospital-user"></i></div>
+                    <div class="card-title">صحي</div>
+                    <div class="card-desc">مستشفيات، عيادات، علاج</div>
+                </div>
+                <div class="advisor-card" data-interest="mosque">
+                    <div class="card-icon"><i class="fas fa-mosque"></i></div>
+                    <div class="card-title">مساجد وتحفيظ قرآن</div>
+                    <div class="card-desc">بناء مساجد، دور تحفيظ</div>
+                </div>
+                <div class="advisor-card" data-interest="water">
+                    <div class="card-icon"><i class="fas fa-water"></i></div>
+                    <div class="card-title">مائي</div>
+                    <div class="card-desc">آبار، أفلاج، محطات تحلية</div>
+                </div>
+                <div class="advisor-card" data-interest="relief">
+                    <div class="card-icon"><i class="fas fa-utensils"></i></div>
+                    <div class="card-title">إغاثي</div>
+                    <div class="card-desc">طعام، كسوة، إفطار صائم</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الخطوة 3: الهدف -->
+        <div class="step-container" id="step3">
+            <div class="step-title">
+                <i class="fas fa-bullseye" style="color: #F4C430;"></i>
+                ما هو هدفك من الوقف؟
+            </div>
+            <div class="step-subtitle">حدد الغرض الأساسي لوقفك</div>
+            <div class="options-grid" id="goalOptions">
+                <div class="advisor-card" data-goal="ongoing">
+                    <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="card-title">صدقة جارية مستمرة</div>
+                    <div class="card-desc">أجر مستدام بعد الوفاة</div>
+                </div>
+                <div class="advisor-card" data-goal="family">
+                    <div class="card-icon"><i class="fas fa-users"></i></div>
+                    <div class="card-title">وقف أهلي (للأسرة)</div>
+                    <div class="card-desc">ريعه لأفراد العائلة أولاً</div>
+                </div>
+                <div class="advisor-card" data-goal="investment">
+                    <div class="card-icon"><i class="fas fa-chart-pie"></i></div>
+                    <div class="card-title">وقف استثماري</div>
+                    <div class="card-desc">تنمية المال وتوجيه ريعه للخير</div>
+                </div>
+                <div class="advisor-card" data-goal="community">
+                    <div class="card-icon"><i class="fas fa-city"></i></div>
+                    <div class="card-title">تنمية مجتمعية</div>
+                    <div class="card-desc">مشاريع تخدم المنطقة</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- الخطوة 4: النتيجة والتوصية -->
+        <div class="step-container" id="step4">
+            <div class="result-card" id="resultCard">
+                <div class="result-badge">
+                    <i class="fas fa-microchip"></i> توصية مستشار الوقف الذكي
+                </div>
+                <div class="result-title" id="resultTitle">وقف تعليمي صغير</div>
+                <div class="result-description" id="resultDesc">
+                    بناءً على إمكانياتك واهتماماتك، ننصحك بالمساهمة في وقف تعليمي جماعي يدعم بناء مدرسة في المناطق النائية، أو يمكنك إنشاء وقف تحفيظ قرآن في مسجد قريب.
+                </div>
+                <a href="../Create_Waqf/Create_Waqf.html" class="result-action" id="resultAction">
+                    <i class="fas fa-hands-helping"></i> أنشئ وقفك الآن
+                </a>
+            </div>
+        </div>
+
+        <!-- أزرار التنقل -->
+        <div class="nav-buttons">
+            <button class="btn-prev" id="prevBtn" style="display: none;">
+                <i class="fas fa-arrow-right"></i> السابق
+            </button>
+			<button class="btn-reset" id="resetBtn">
+                <i class="fas fa-undo-alt"></i> إعادة
+            </button>
+            <button class="btn-next" id="nextBtn">
+                التالي <i class="fas fa-arrow-left"></i>
+            </button>
+            
+        </div>
+    </div>
+</div>
+
+<script>
+    // بيانات المستخدم
+    let userSelections = {
+        budget: null,
+        customAmount: null,
+        interests: [],
+        goal: null
+    };
+
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    // عناصر DOM
+    const stepContainers = {
+        1: document.getElementById('step1'),
+        2: document.getElementById('step2'),
+        3: document.getElementById('step3'),
+        4: document.getElementById('step4')
+    };
+    const progressSteps = {
+        1: document.getElementById('step1Prog'),
+        2: document.getElementById('step2Prog'),
+        3: document.getElementById('step3Prog'),
+        4: document.getElementById('step4Prog')
+    };
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    // تفعيل اختيارات البطاقات
+    function initCardSelection() {
+        // الخطوة 1: الميزانية (اختيار واحد مع دعم المبلغ المخصص)
+        document.querySelectorAll('#budgetOptions .advisor-card').forEach(card => {
+            card.addEventListener('click', (e) => {
+                // منع الحدث إذا كان النقر داخل حقل الإدخال المخصص
+                if (e.target.tagName === 'INPUT') return;
+                
+                document.querySelectorAll('#budgetOptions .advisor-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                
+                const budgetValue = card.getAttribute('data-budget');
+                userSelections.budget = budgetValue;
+                
+                // إذا كانت البطاقة هي المبلغ المخصص، نتعامل مع الحقل
+                if (budgetValue === 'custom') {
+                    const customInput = document.getElementById('customAmount');
+                    if (customInput.value && customInput.value > 0) {
+                        userSelections.customAmount = parseFloat(customInput.value);
+                    } else {
+                        userSelections.customAmount = null;
+                    }
+                } else {
+                    userSelections.customAmount = null;
+                }
+            });
+        });
+
+        // معالجة حقل الإدخال المخصص
+        const customInput = document.getElementById('customAmount');
+        customInput.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        customInput.addEventListener('input', (e) => {
+            if (userSelections.budget === 'custom') {
+                const value = parseFloat(e.target.value);
+                if (value && value > 0) {
+                    userSelections.customAmount = value;
+                } else {
+                    userSelections.customAmount = null;
+                }
+            }
+        });
+
+        // الخطوة 2: الاهتمامات (اختيار متعدد)
+        document.querySelectorAll('#interestOptions .advisor-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const interest = card.getAttribute('data-interest');
+                if (card.classList.contains('selected')) {
+                    card.classList.remove('selected');
+                    userSelections.interests = userSelections.interests.filter(i => i !== interest);
+                } else {
+                    card.classList.add('selected');
+                    userSelections.interests.push(interest);
+                }
+            });
+        });
+
+        // الخطوة 3: الهدف (اختيار واحد)
+        document.querySelectorAll('#goalOptions .advisor-card').forEach(card => {
+            card.addEventListener('click', () => {
+                document.querySelectorAll('#goalOptions .advisor-card').forEach(c => c.classList.remove('selected'));
+                card.classList.add('selected');
+                userSelections.goal = card.getAttribute('data-goal');
+            });
+        });
+    }
+
+    // تحديث شريط التقدم
+    function updateProgressBar() {
+        for (let i = 1; i <= totalSteps; i++) {
+            if (i <= currentStep) {
+                progressSteps[i].classList.add('active');
+            } else {
+                progressSteps[i].classList.remove('active');
+            }
+        }
+    }
+
+    // إظهار الخطوة الحالية
+    function showStep(step) {
+        for (let i = 1; i <= totalSteps; i++) {
+            stepContainers[i].classList.remove('active-step');
+        }
+        stepContainers[step].classList.add('active-step');
+        updateProgressBar();
+
+        prevBtn.style.display = step === 1 ? 'none' : 'inline-flex';
+        if (step === totalSteps) {
+            nextBtn.style.display = 'none';
+            generateRecommendation();
+        } else {
+            nextBtn.style.display = 'inline-flex';
+        }
+    }
+
+    // الحصول على قيمة الميزانية الفعلية (للنصيحة)
+    function getActualBudgetValue() {
+        if (userSelections.budget === 'custom' && userSelections.customAmount) {
+            const amount = userSelections.customAmount;
+            if (amount < 500) return 'small';
+            if (amount >= 500 && amount <= 5000) return 'medium';
+            if (amount > 5000) return 'large';
+            return 'medium';
+        }
+        return userSelections.budget;
+    }
+
+    // توليد التوصية الذكية
+    function generateRecommendation() {
+        const budget = getActualBudgetValue();
+        const interests = userSelections.interests;
+        const goal = userSelections.goal;
+        const isCustom = userSelections.budget === 'custom';
+        const customAmount = userSelections.customAmount;
+
+        let title = "";
+        let description = "";
+
+        if (!budget && interests.length === 0 && !goal) {
+            title = "مرحباً بك في مستشار الوقف الذكي ";
+            description = "يرجى إكمال جميع الخطوات السابقة للحصول على توصية مخصصة تناسب إمكانياتك واهتماماتك.";
+        } 
+        else if (budget === "small") {
+            title = isCustom ? `مساهمة وقفية بقيمة ${customAmount} ريال` : "مساهمة في وقف جماعي";
+            if (interests.includes("education")) {
+                description = `ننصحك بالمساهمة في وقف تعليمي جماعي بقيمة ${customAmount || 'مباركة'} ريال (مثلاً: بناء فصل دراسي أو توزيع حقائب مدرسية). يمكنك البدء بهذا المبلغ ويكون أجرك مستمراً.`;
+            } else if (interests.includes("relief")) {
+                description = `أنت مؤهل للمشاركة في وقف إفطار صائم أو كسوة الشتاء بمبلغ ${customAmount || 'صغير'}، وهي صدقة جارية بميزانية بسيطة وأجر كبير.`;
+            } else {
+                description = `يمكنك المساهمة بمبلغ ${customAmount || 'مبارك'} في وقف مائي (حفر بئر) بالاشتراك مع آخرين، أو دعم مشروع تحفيظ قرآن صغير.`;
+            }
+        }
+        else if (budget === "medium") {
+            title = isCustom ? `وقف بقيمة ${customAmount} ريال – أثر دائم` : "وقف متوسط – أثر دائم";
+            if (interests.includes("health")) {
+                description = `نوصي بإنشاء وقف صحي بمبلغ ${customAmount || 'المتوسط'} مثل تجهيز غرفة غسيل كلى أو دعم عيادة متنقلة، ويكون له أثر كبير في منطقتك.`;
+            } else if (interests.includes("mosque")) {
+                description = `يمكنك إنشاء وقف لصيانة المساجد أو دعم برامج تحفيظ القرآن الكريم بمبلغ ${customAmount || 'المتوسط'}، وهو من أفضل الصدقات الجارية.`;
+            } else {
+                description = `نقترح عليك وقفاً تعليمياً بقيمة ${customAmount || 'المتوسطة'} لدعم طلاب العلم أو إنشاء مكتبة وقفية، وهو استثمار في الأجيال القادمة.`;
+            }
+        }
+        else if (budget === "large") {
+            title = isCustom ? `وقف كبير بقيمة ${customAmount} ريال` : "وقف مؤسسي كبير";
+            if (goal === "investment") {
+                description = `أنت مؤهل لإنشاء وقف استثماري عقاري أو بصندوق أسهم بمبلغ ${customAmount || 'الكبير'}، بحيث ينمو رأس المال ويدعم مشاريع خيرية كبرى سنوياً.`;
+            } else if (goal === "family") {
+                description = `الوقف الأهلي مناسب جداً لك بمبلغ ${customAmount || 'الكبير'}، حيث تخصص ريعه لأفراد عائلتك أولاً ثم للجهات الخيرية، ويبقى أصل الوقف محفوظاً.`;
+            } else {
+                description = `نوصي بإنشاء وقف تعليمي شامل (مدرسة أو كلية) أو وقف صحي متكامل بمبلغ ${customAmount || 'الكبير'}، ويكون صدقة جارية تخدم المجتمع لعقود.`;
+            }
+        }
+        else if (budget === "legacy") {
+            title = "وقف عقاري أو استثماري";
+            if (interests.includes("water")) {
+                description = "يمكنك تخصيص أرض أو مبنى ليكون وقفاً مائياً (حفر آبار أو تشغيل أفلاج)، وهو من أعظم الصدقات.";
+            } else {
+                description = "نقترح إنشاء مجمع تجاري وقفي أو مزرعة وقفية، ويتم توجيه ريعها للمشاريع الخيرية التي تختارها.";
+            }
+        }
+        else {
+            title = "وقف مخصص حسب رغبتك";
+            description = "يمكنك التواصل مع مستشار الوقف المتخصص لتخصيص وقفك بشكل كامل يناسب أهدافك وميزانيتك.";
+        }
+
+        if (interests.length > 1 && budget !== "small" && budget !== "legacy") {
+            description += " بما أنك مهتم بمجالات متعددة، يمكنك توزيع الريع على أكثر من جهة (مثلاً 50% تعليم و50% صحة).";
+        }
+
+        document.getElementById('resultTitle').innerHTML = title;	
+        document.getElementById('resultDesc').innerHTML = description;
+    }
+
+    // التحقق من صحة الخطوة
+    function isStepValid(step) {
+        if (step === 1) {
+            if (!userSelections.budget) {
+                showModal("الرجاء اختيار الميزانية المناسبة للوقف.");
+                return false;
+            }
+            if (userSelections.budget === 'custom' && (!userSelections.customAmount || userSelections.customAmount <= 0)) {
+                showModal("الرجاء إدخال مبلغ صحيح في حقل المبلغ المخصص.");
+                return false;
+            }
+        } else if (step === 2) {
+            if (userSelections.interests.length === 0) {
+                showModal("الرجاء اختيار مجال واحد على الأقل من اهتماماتك الخيرية.");
+                return false;
+            }
+        } else if (step === 3) {
+            if (!userSelections.goal) {
+                showModal("الرجاء تحديد هدفك من الوقف.");
+                return false;
+            }
+        }
+        return true;
+    }
+
+    function nextStep() {
+        if (isStepValid(currentStep)) {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                showStep(currentStep);
+            }
+        }
+    }
+
+    function prevStep() {
+        if (currentStep > 1) {
+            currentStep--;
+            showStep(currentStep);
+        }
+    }
+
+    function resetAdvisor() {
+        userSelections = {
+            budget: null,
+            customAmount: null,
+            interests: [],
+            goal: null
+        };
+        document.querySelectorAll('.advisor-card').forEach(card => card.classList.remove('selected'));
+        const customInput = document.getElementById('customAmount');
+        if (customInput) customInput.value = '';
+        currentStep = 1;
+        showStep(1);
+    }
+
+    nextBtn.addEventListener('click', nextStep);
+    prevBtn.addEventListener('click', prevStep);
+    resetBtn.addEventListener('click', resetAdvisor);
+
+    initCardSelection();
+    showStep(1);
+	
+	
+	function showModal(message) {
+		document.getElementById("modalMessage").innerText = message;
+		document.getElementById("customModal").style.display = "flex";
+	}
+
+	function closeModal() {
+		document.getElementById("customModal").style.display = "none";
+	}
+</script>
+
+<div style="text-align: center; margin-top: 25px; color: #F4C43080; font-size: 13px; font-family: 'Cairo';">
+    <i class="fas fa-microchip"></i> يعمل مستشار الوقف الذكي بتقنيات الذكاء الاصطناعي لتقديم توصيات مخصصة | جميع التوصيات متوافقة مع أحكام الشريعة والقوانين العمانية
+</div>
+
+<div id="customModal" class="modal">
+    <div class="modal-box">
+        <div class="modal-icon">
+            <i class="fas fa-exclamation-circle"></i>
+        </div>
+        <div class="modal-text" id="modalMessage"></div>
+        <button class="modal-btn" onclick="closeModal()">حسناً</button>
+    </div>
+</div>
+
+</body>
+</html>

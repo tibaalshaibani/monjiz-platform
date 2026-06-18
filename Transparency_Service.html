@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>تقارير الأداء الوقفي - منصة الأوقاف العمانية | تتبع تبرعاتك بكل وضوح</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a2f1a 0%, #051f0f 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.03"><path fill="%23F4C430" d="M50,0 L61.8,38.2 L100,38.2 L69.1,61.8 L80.9,100 L50,77.2 L19.1,100 L30.9,61.8 L0,38.2 L38.2,38.2 L50,0 Z"/></svg>');
+            background-repeat: repeat;
+            background-size: 60px;
+            pointer-events: none;
+        }
+
+        .transparency-container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0e4b2e, #06381f);
+            padding: 25px 35px;
+            border-radius: 40px 40px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 800;
+        }
+        .header h1 i {
+            color: #F4C430;
+            margin-left: 10px;
+        }
+        .trust-score {
+            background: rgba(244,196,48,0.2);
+            padding: 10px 25px;
+            border-radius: 50px;
+            color: #F4C430;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .problem-card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 32px;
+            padding: 25px 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border-right: 6px solid #dc3545;
+        }
+        .problem-card h3 {
+            color: #dc3545;
+            font-size: 22px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .problem-card ul {
+            margin-right: 25px;
+            line-height: 2;
+            color: #2d4a2d;
+        }
+        .solution-badge {
+            background: #28a74520;
+            padding: 15px;
+            border-radius: 20px;
+            margin-top: 15px;
+            border-right: 3px solid #28a745;
+        }
+
+        /* صور الشفافية */
+        .images-showcase {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .image-card {
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transition: 0.3s;
+            border: 1px solid #e0e8dc;
+        }
+        .image-card:hover {
+            transform: translateY(-8px);
+            border-color: #F4C430;
+        }
+        .image-placeholder {
+            height: 220px;
+            background: linear-gradient(145deg, #f0f5ec, #e8f0e5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: 0.3s;
+        }
+        .image-placeholder img:hover {
+            transform: scale(1.05);
+        }
+        .image-caption {
+            padding: 18px;
+            text-align: center;
+        }
+        .image-caption h4 {
+            color: #145A32;
+            margin-bottom: 5px;
+        }
+        .image-caption p {
+            color: #6f8f6f;
+            font-size: 13px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 28px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: 1px solid #e0e8dc;
+            transition: 0.2s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+            border-color: #F4C430;
+        }
+        .stat-icon {
+            font-size: 48px;
+            color: #F4C430;
+            margin-bottom: 15px;
+        }
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            color: #145A32;
+        }
+        .stat-label {
+            color: #6f8f6f;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: 1px solid #e0e8dc;
+        }
+        .chart-card h4 {
+            color: #145A32;
+            font-size: 18px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-right: 3px solid #F4C430;
+            padding-right: 15px;
+        }
+        canvas {
+            max-height: 280px;
+            width: 100%;
+        }
+
+        .projects-transparency {
+            background: white;
+            border-radius: 28px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .projects-transparency h3 {
+            color: #145A32;
+            font-size: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .project-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 0;
+            border-bottom: 1px solid #eee;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .project-row:last-child {
+            border-bottom: none;
+        }
+        .project-info {
+            flex: 2;
+        }
+        .project-name {
+            font-weight: 800;
+            color: #145A32;
+            font-size: 18px;
+        }
+        .project-category {
+            font-size: 12px;
+            color: #b47c00;
+            background: #F4C43020;
+            padding: 2px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-right: 10px;
+        }
+        .transparency-level span {
+			font-weight: 700;
+			padding: 6px 14px;
+			border-radius: 20px;
+			display: inline-flex;
+			align-items: center;
+			gap: 5px;
+			font-size: 13px;
+		}
+
+		/* ذهبية */
+		.level-gold {
+			background: linear-gradient(135deg, #FFD700, #F4C430);
+			color: #5c4500;
+			box-shadow: 0 0 10px rgba(244,196,48,0.5);
+		}
+
+		/* فضية */
+		.level-silver {
+			background: linear-gradient(135deg, #dcdcdc, #a8a8a8);
+			color: #333;
+			box-shadow: 0 0 8px rgba(160,160,160,0.4);
+		}
+
+		/* برونزية */
+		.level-bronze {
+			background: linear-gradient(135deg, #cd7f32, #a97142);
+			color: #fff;
+			box-shadow: 0 0 8px rgba(205,127,50,0.4);
+		}
+        .view-report {
+            background: transparent;
+            border: 1px solid #145A32;
+            padding: 8px 20px;
+            border-radius: 30px;
+            color: #145A32;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+        }
+        .view-report:hover {
+            background: #145A32;
+            color: white;
+        }
+
+        .timeline-section {
+            background: white;
+            border-radius: 28px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        .timeline {
+            position: relative;
+            padding-right: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            right: 10px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #F4C430;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 25px;
+            padding-right: 25px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            right: -18px;
+            top: 5px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #F4C430;
+            border: 2px solid white;
+            box-shadow: 0 0 0 2px #F4C430;
+        }
+        .timeline-date {
+            font-size: 12px;
+            color: #F4C430;
+            font-weight: 700;
+        }
+        .timeline-title {
+            font-weight: 800;
+            color: #145A32;
+            margin: 5px 0;
+        }
+        .timeline-desc {
+            color: #6f8f6f;
+            font-size: 14px;
+        }
+
+        .certificate-card {
+            background: linear-gradient(135deg, #FEF9E6, #FFF7E0);
+            border-radius: 28px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid #F4C430;
+            margin-bottom: 30px;
+        }
+        .certificate-card h4 {
+            color: #145A32;
+            margin-bottom: 15px;
+        }
+        .certificate-code {
+            background: #145A32;
+            color: #F4C430;
+            padding: 12px 25px;
+            border-radius: 50px;
+            display: inline-block;
+            font-family: monospace;
+            font-size: 18px;
+            letter-spacing: 2px;
+            margin: 15px 0;
+        }
+        .verify-btn {
+            background: #F4C430;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @media (max-width: 700px) {
+            .charts-section { grid-template-columns: 1fr; }
+            .project-row { flex-direction: column; align-items: flex-start; }
+        }
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #F4C430aa;
+            font-size: 13px;
+        }
+		.custom-alert {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(0,0,0,0.6);
+			display: none;
+			align-items: center;
+			justify-content: center;
+			z-index: 9999;
+		}
+
+		.alert-box {
+			background: white;
+			padding: 30px;
+			border-radius: 25px;
+			text-align: center;
+			width: 90%;
+			max-width: 400px;
+			animation: fadeIn 0.3s ease;
+			box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+		}
+
+		.alert-icon {
+			font-size: 50px;
+			color: #F4C430;
+			margin-bottom: 10px;
+		}
+
+		.alert-box h3 {
+			color: #145A32;
+			margin-bottom: 10px;
+		}
+
+		.alert-box p {
+			color: #6f8f6f;
+			margin-bottom: 20px;
+		}
+
+		.alert-box button {
+			background: #145A32;
+			color: white;
+			border: none;
+			padding: 10px 25px;
+			border-radius: 30px;
+			cursor: pointer;
+		}
+
+		.alert-box button:hover {
+			background: #0e4b2e;
+		}
+
+		.close-btn {
+			position: absolute;
+			top: 15px;
+			left: 20px;
+			font-size: 20px;
+			cursor: pointer;
+		}
+
+		@keyframes fadeIn {
+			from { transform: scale(0.8); opacity: 0; }
+			to { transform: scale(1); opacity: 1; }
+		}
+    </style>
+</head>
+<body>
+<div class="transparency-container">
+    <div class="header">
+        <h1><i class="fas fa-chart-line"></i> تقارير الأداء الوقفي</h1>
+        <div class="trust-score">
+            <i class="fas fa-chart-line"></i> درجة ثقة المنصة: 98.5%
+        </div>
+    </div>
+
+
+    
+
+    <!-- صور الشفافية (تم إضافة OIP 1.jfif و OIP 2.jfif هنا) -->
+    <div class="images-showcase">
+        <div class="image-card">
+            <div class="image-placeholder">
+                <img src="OIP%201.jfif" alt="الشفافية في الأوقاف" onerror="this.src='https://placehold.co/400x220/e8f0e5/145A32?text=OIP+1.jfif+%D8%B5%D9%88%D8%B1%D8%A9+%D8%A7%D9%84%D8%B4%D9%81%D8%A7%D9%81%D9%8A%D8%A9'">
+            </div>
+            <div class="image-caption">
+                <h4><i class="fas fa-chart-line"></i> تتبع التبرعات لحظة بلحظة</h4>
+                <p>نظام الشفافية يتيح لك متابعة أثر تبرعك في أي وقت</p>
+            </div>
+        </div>
+        <div class="image-card">
+            <div class="image-placeholder">
+                <img src="OIP%202.jfif" alt="توثيق الشفافية" onerror="this.src='https://placehold.co/400x220/e8f0e5/145A32?text=OIP+2.jfif+%D8%B5%D9%88%D8%B1%D8%A9+%D8%A7%D9%84%D8%AA%D9%88%D8%AB%D9%8A%D9%82'">
+            </div>
+            <div class="image-caption">
+                <h4><i class="fas fa-certificate"></i> توثيق رقمي معتمد</h4>
+                <p>شهادات تبرع موثقة وغير قابلة للتعديل على تقنية البلوكشين</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- إحصائيات الشفافية -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-hand-holding-usd"></i></div>
+            <div class="stat-value" id="totalDonated">2,847,000</div>
+            <div class="stat-label">إجمالي التبرعات (ريال)</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+            <div class="stat-value" id="totalProjects">15</div>
+            <div class="stat-label">إجمالي المشاريع الوقفية</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-users"></i></div>
+            <div class="stat-value" id="totalDonors">1,284</div>
+            <div class="stat-label">عدد المتبرعين</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+            <div class="stat-value">100%</div>
+            <div class="stat-label">تغطية التقارير الشهرية</div>
+        </div>
+    </div>
+
+    <!-- الرسوم البيانية -->
+    <div class="charts-section">
+        <div class="chart-card">
+            <h4><i class="fas fa-chart-pie"></i> توزيع التبرعات حسب المجال</h4>
+            <canvas id="donationChart"></canvas>
+        </div>
+        <div class="chart-card">
+            <h4><i class="fas fa-chart-line"></i> نمو التبرعات (الشهور الأخيرة)</h4>
+            <canvas id="growthChart"></canvas>
+        </div>
+    </div>
+	    <!-- شريط التحكم الادمن -->
+
+	<div id="adminBar" style="
+		background:white;
+		padding:15px;
+		border-radius:20px;
+		margin-bottom:20px;
+		box-shadow:0 5px 15px rgba(0,0,0,0.1);
+		justify-content:space-between;
+		align-items:center;
+		display:none;
+	">
+		<div style="font-weight:700; color:#145A32;">
+			🛠 لوحة تحكم الأدمن
+		</div>
+
+		<button id="addReportBtn" style="
+			background:#F4C430;
+			color:#145A32;
+			border:none;
+			padding:10px 18px;
+			border-radius:30px;
+			font-weight:700;
+			cursor:pointer;
+		">
+			<i class="fas fa-plus"></i> إضافة تقرير
+		</button>
+	</div>
+    <!-- قائمة المشاريع مع درجة الشفافية -->
+    <div class="projects-transparency">
+        <h3><i class="fas fa-star-of-life"></i> المشاريع الوقفية ودرجة الشفافية</h3>
+        <div id="projectsList"></div>
+    </div>
+
+    <!-- سجل الشفافية (Timeline) -->
+    <div class="timeline-section">
+        <h3><i class="fas fa-history"></i> سجل الشفافية | آخر التحديثات</h3>
+        <div class="timeline" id="timelineList"></div>
+    </div>
+
+    <!-- شهادة تبرع رقمية -->
+    <div class="certificate-card">
+        <h4><i class="fas fa-certificate"></i> شهادة تبرع رقمية موثقة</h4>
+        <p>يمكنك التحقق من تبرعك باستخدام الرقم المرجعي أدناه</p>
+		<input 
+			type="text" 
+			id="certificateInput"
+			placeholder="أدخل رقم العملية (Transaction Hash)"
+			style="
+				padding: 12px;
+				border-radius: 30px;
+				border: 1px solid #ccc;
+				width: 80%;
+				text-align: center;
+				font-family: monospace;
+				margin: 15px 0;
+			"
+		>       
+		<button class="verify-btn" onclick="verifyCertificate()"><i class="fas fa-search"></i> تحقق من الشهادة</button>
+    </div>
+</div>
+<footer>
+<i class="fas"></i> ميزة الشفافية – تتبع التبرعات وتوثيقها رقمياً لحظة بلحظة | تقارير معتمدة وشهادات غير قابلة للتعديل | وزارة الأوقاف العمانية
+</footer>
+
+<script>
+    const currentUser = JSON.parse(localStorage.getItem('rafid_user'));
+	const isAdmin = currentUser?.role === "admin";
+	document.addEventListener("DOMContentLoaded", () => {
+		if(isAdmin){
+			document.getElementById("adminBar").style.display = "flex";
+		}
+	});
+    // بيانات المشاريع مع درجات الشفافية
+	
+	const saved = localStorage.getItem("projectsData");
+
+	let projects = saved ? JSON.parse(saved) : [
+		 { id:1, name:"وقف جامعة نزوى", category:"تعليمي", collected:420000, target:600000, transparency:"ذهبية", reports:12, lastUpdate:"2025-04-01" },
+        { id:2, name:"وقف مستشفى صور", category:"صحي", collected:310000, target:500000, transparency:"ذهبية", reports:10, lastUpdate:"2025-04-05" },
+        { id:3, name:"جامع السلطان قابوس", category:"مساجد", collected:1200000, target:1200000, transparency:"ذهبية", reports:24, lastUpdate:"2025-04-10" },
+        { id:4, name:"وقف فلج دارس", category:"مائي", collected:95000, target:200000, transparency:"فضية", reports:6, lastUpdate:"2025-03-28" },
+        { id:5, name:"وقف إفطار صائم", category:"إغاثي", collected:67000, target:150000, transparency:"فضية", reports:5, lastUpdate:"2025-04-02" },
+        { id:6, name:"وقف كلية العلوم الصحية", category:"تعليمي", collected:800000, target:800000, transparency:"ذهبية", reports:18, lastUpdate:"2025-04-08" },
+        { id:7, name:"وقف مستشفى عبري", category:"صحي", collected:180000, target:350000, transparency:"فضية", reports:7, lastUpdate:"2025-03-25" },
+        { id:8, name:"وقف مسجد الخوير", category:"مساجد", collected:450000, target:450000, transparency:"ذهبية", reports:15, lastUpdate:"2025-04-03" },
+        { id:9, name:"وقف آبار المزيونة", category:"مائي", collected:45000, target:120000, transparency:"برونزية", reports:3, lastUpdate:"2025-03-20" },
+        { id:10, name:"وقف كسوة الشتاء", category:"إغاثي", collected:32000, target:80000, transparency:"برونزية", reports:4, lastUpdate:"2025-03-30" }
+	];
+    const fixedProjects = JSON.parse(JSON.stringify(projects));
+
+    const totalDonated = projects.reduce((sum, p) => sum + p.collected, 0);
+    document.getElementById('totalDonated').innerText = totalDonated.toLocaleString();
+    document.getElementById('totalProjects').innerText = projects.length;
+    document.getElementById('totalDonors').innerText = Math.floor(totalDonated / 1800) + 284;
+
+function renderProjects() {
+    const container = document.getElementById('projectsList');
+    container.innerHTML = '';
+
+    fixedProjects.forEach(p => {
+
+        const percent = Math.round((p.collected / p.target) * 100);
+
+        let levelClass = '', levelIcon = '';
+        if (p.transparency === 'ذهبية') {
+            levelClass = 'level-gold';
+            levelIcon = '🥇';
+        } else if (p.transparency === 'فضية') {
+            levelClass = 'level-silver';
+            levelIcon = '🥈';
+        } else {
+            levelClass = 'level-bronze';
+            levelIcon = '🥉';
+        }
+
+       const adminControls = isAdmin ? `
+		<div style="
+			display:flex;
+			gap:8px;
+			margin-bottom:8px;
+		">
+			<button onclick="showEditModal(${p.id})"
+				style="
+					background:#145A32;
+					color:white;
+					border:none;
+					width:34px;
+					height:34px;
+					border-radius:50%;
+					cursor:pointer;
+				">
+				<i class="fas fa-pen"></i>
+			</button>
+
+			<button onclick="deleteProject(${p.id})"
+				style="
+					background:#dc3545;
+					color:white;
+					border:none;
+					width:34px;
+					height:34px;
+					border-radius:50%;
+					cursor:pointer;
+				">
+				<i class="fas fa-trash"></i>
+			</button>
+		</div>
+	` : "";
+
+        const row = document.createElement('div');
+        row.className = 'project-row';
+
+        row.innerHTML = `
+            <div class="project-info">
+			    ${adminControls}
+                <div class="project-name">
+                    ${p.name}
+                    <span class="project-category">${p.category}</span>
+                </div>
+                <div style="font-size:13px; color:#6f8f6f;">
+                    تم جمع: ${p.collected.toLocaleString()} / ${p.target.toLocaleString()} ريال (${percent}%)
+                </div>
+
+                
+            </div>
+
+            <div class="transparency-level">
+                <span class="${levelClass}">${levelIcon} ${p.transparency}</span>
+                <span style="font-size:12px;">📄 ${p.reports} تقرير</span>
+            </div>
+
+            <button class="view-report" onclick="viewReport(${p.id})">
+                <i class="fas fa-file-pdf"></i> عرض التقرير
+            </button>
+        `;
+
+        container.appendChild(row);
+    });
+}
+
+    function viewReport(id) {
+		showAlert(
+			" قريباً",
+			"نعمل حالياً على تطوير هذه الميزة لتقديم تجربة شفافة ومتكاملة. ترقبوها في التحديث القادم!"
+		);
+	}
+	
+	function showAlert(title, message) {
+		document.getElementById('alertTitle').innerText = title;
+		document.getElementById('alertMessage').innerText = message;
+
+		document.getElementById('alertIcon').innerHTML =
+			`<i class="fas fa-info-circle"></i>`;
+
+		document.getElementById('alertActions').innerHTML =
+			`<button onclick="closeAlert()">حسناً</button>`;
+
+		document.getElementById('customAlert').style.display = 'flex';
+	}
+
+	function closeAlert() {
+		document.getElementById('customAlert').style.display = 'none';
+	}
+
+    function renderTimeline() {
+        const timeline = document.getElementById('timelineList');
+        const updates = [
+            { date:"2025-04-10", title:"✅ اكتمال 75% من وقف مستشفى صور", desc:"تم تجهيز 3 أقسام جديدة، وصرف 280,000 ريال حتى الآن." },
+            { date:"2025-04-05", title:"📊 إصدار التقرير الشهري لشهر مارس", desc:"تم نشر 12 تقريراً مفصلاً لجميع المشاريع النشطة." },
+            { date:"2025-04-01", title:"🔗 تسجيل التبرعات على البلوكشين", desc:"جميع التبرعات اعتباراً من أبريل مسجلة بشكل غير قابل للتعديل." },
+            { date:"2025-03-25", title:"📸 صور من أرض الواقع - وقف آبار المزيونة", desc:"تم حفر أول بئر بنسبة إنجاز 40%." },
+            { date:"2025-03-20", title:"⭐ منح شهادة الشفافية الذهبية لوقف جامعة نزوى", desc:"حصل المشروع على أعلى درجة شفافية بعد مراجعة 12 تقريراً." }
+        ];
+        timeline.innerHTML = updates.map(u => `
+            <div class="timeline-item">
+                <div class="timeline-date">${u.date}</div>
+                <div class="timeline-title">${u.title}</div>
+                <div class="timeline-desc">${u.desc}</div>
+            </div>
+        `).join('');
+    }
+
+    window.verifyCertificate = function() {
+
+		const userInput = document.getElementById("certificateInput").value.trim();
+
+		if (!userInput) {
+			showAlert(
+				"⚠️ أدخل الكود",
+				"يرجى إدخال رقم العملية للتحقق."
+			);
+			return;
+		}
+
+		const savedHash = localStorage.getItem("lastDonationHash");
+
+		// التحقق (Simulation)
+		if (userInput === savedHash) {
+
+			const amount = Math.floor(Math.random() * 500) + 50;
+			const date = new Date().toLocaleDateString('ar-OM');
+
+			showAlert(
+				"✅ تم التحقق عبر البلوك تشين",
+				`🔗 رقم العملية:
+	${userInput}
+
+	 المبلغ: ${amount} ريال
+	 التاريخ: ${date}
+
+	 الحالة: موثقة وغير قابلة للتعديل`
+			);
+
+		} else {
+
+			showAlert(
+				"❌ فشل التحقق",
+				"هذا الرقم غير صحيح أو غير موجود في سجل التبرعات."
+			);
+		}
+	};
+    let donationChart, growthChart;
+   function initCharts() {
+    if (donationChart) donationChart.destroy();
+    if (growthChart) growthChart.destroy();
+
+    const ctx1 = document.getElementById('donationChart').getContext('2d');
+    const categories = { "تعليمي":0, "صحي":0, "مساجد":0, "مائي":0, "إغاثي":0 };
+
+    projects.forEach(p => {
+        categories[p.category] += p.collected;
+    });
+
+    donationChart = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+            labels: ['تعليمي', 'صحي', 'مساجد', 'مائي', 'إغاثي'],
+            datasets: [{
+                data: [
+                    categories.تعليمي,
+                    categories.صحي,
+                    categories.مساجد,
+                    categories.مائي,
+                    categories.إغاثي
+                ],
+                backgroundColor: ['#2196F3', '#dc3545', '#28a745', '#17a2b8', '#fd7e14'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    const ctx2 = document.getElementById('growthChart').getContext('2d');
+
+    growthChart = new Chart(ctx2, {
+        type: 'line',
+        data: {
+            labels: ['يناير', 'فبراير', 'مارس', 'أبريل'],
+            datasets: [{
+                label: 'نمو التبرعات',
+                data: [620, 890, 1120, 1470],
+                borderColor: '#145A32',
+                tension: 0.4,
+                fill: false
+            }]
+        },
+        options: { responsive: true }
+    });
+}
+
+    renderProjects();
+renderTimeline();
+document.addEventListener("DOMContentLoaded", function () {
+    initCharts();
+});
+	
+    function deleteProject(id){
+		if(!isAdmin) return;
+
+		showConfirm(
+			"تأكيد الحذف",
+			"هل أنت متأكد أنك تريد حذف هذا التقرير؟ لا يمكن التراجع لاحقاً.",
+			() => {
+				const index = projects.findIndex(p => p.id === id);
+				if(index !== -1){
+					projects.splice(index, 1);
+				}
+
+				localStorage.setItem("projectsData", JSON.stringify(projects));
+
+				renderProjects();
+				initCharts();
+
+				showAlert("تم الحذف", "تم حذف التقرير بنجاح");
+			}
+		);
+	}
+	
+	
+	function showEditModal(id){
+		if(!isAdmin) return;
+
+		const p = projects.find(x => x.id === id);
+		if(!p) return;
+
+		const box = document.getElementById('customAlert');
+
+		box.innerHTML = `
+			<div class="alert-box">
+				<span class="close-btn" onclick="closeAlert()">&times;</span>
+
+				<div class="alert-icon">
+					<i class="fas fa-pen"></i>
+				</div>
+
+				<h3>تعديل المشروع</h3>
+
+				<input id="editName" value="${p.name}" style="
+					padding:12px;
+					border-radius:20px;
+					width:100%;
+					margin:10px 0;
+					border:1px solid #ddd;
+					text-align:center;
+				">
+
+				<input id="editCollected" value="${p.collected}" style="
+					padding:12px;
+					border-radius:20px;
+					width:100%;
+					margin:10px 0;
+					border:1px solid #ddd;
+					text-align:center;
+				">
+
+				<div style="display:flex; gap:10px; justify-content:center; margin-top:15px;">
+					<button onclick="saveEdit(${p.id})" style="
+						background:#145A32;
+						color:white;
+						border:none;
+						padding:10px 25px;
+						border-radius:30px;
+						font-weight:700;
+					">
+						حفظ
+					</button>
+
+					<button onclick="closeAlert()" style="
+						background:#dc3545;
+						color:white;
+						border:none;
+						padding:10px 25px;
+						border-radius:30px;
+						font-weight:700;
+					">
+						إلغاء
+					</button>
+				</div>
+			</div>
+		`;
+
+		box.style.display = 'flex';
+	}
+	
+	function saveEdit(id){
+		const p = projects.find(x => x.id === id);
+		if(!p) return;
+
+		p.name = document.getElementById('editName').value;
+		p.collected = Number(document.getElementById('editCollected').value);
+
+		localStorage.setItem("projectsData", JSON.stringify(projects));
+
+		 renderProjects();
+renderTimeline();
+initCharts();
+		
+
+		showAlert("تم التعديل", "تم تحديث التقرير بنجاح");
+	}
+	document.getElementById("addReportBtn").onclick = function () {
+		showAlert(
+			"🚧 قريباً",
+			"ميزة إضافة التقارير ستكون متاحة قريباً ضمن التحديث القادم."
+		);
+	};
+	
+function showConfirm(title, message, onConfirm) {
+    const modal = document.getElementById('customAlert');
+
+    // إظهار المودال
+    modal.style.display = 'flex';
+
+    document.getElementById('alertIcon').innerHTML = `<i class="fas fa-question-circle"></i>`;
+    document.getElementById('alertTitle').innerText = title;
+    document.getElementById('alertMessage').innerText = message;
+
+    document.getElementById('alertActions').innerHTML = `
+        <button id="yesBtn"
+            style="background:#dc3545;color:white;padding:10px 25px;border-radius:30px;border:none;">
+            نعم
+        </button>
+
+        <button onclick="closeAlert()"
+            style="background:#145A32;color:white;padding:10px 25px;border-radius:30px;border:none;">
+            إلغاء
+        </button>
+    `;
+
+    document.getElementById('yesBtn').onclick = () => {
+        closeAlert();        
+        onConfirm();         
+    };
+}
+
+
+</script>
+
+<!-- رسالة مخصصة -->
+<div id="customAlert" class="custom-alert">
+    <div class="alert-box" id="alertBox">
+        <span class="close-btn" onclick="closeAlert()">&times;</span>
+
+        <div class="alert-icon" id="alertIcon">
+            <i class="fas fa-info-circle"></i>
+        </div>
+
+        <h3 id="alertTitle">عنوان الرسالة</h3>
+        <p id="alertMessage">نص الرسالة</p>
+
+        <div id="alertActions">
+            <button onclick="closeAlert()">حسناً</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>

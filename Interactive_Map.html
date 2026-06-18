@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>خريطة الشراكة الوقفية- سلطنة عمان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Leaflet Providers للـ Satellite -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet-providers/1.13.0/leaflet-providers.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a2f1a 0%, #051f0f 100%);
+            padding: 30px 20px;
+            direction: rtl;
+        }
+        /* الحاوية الرئيسية */
+        .main-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.95);
+            border-radius: 48px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+            border: 1px solid #F4C430;
+        }
+        /* الهيدر */
+        .header {
+            background: linear-gradient(135deg, #0e4b2e, #06381f);
+            padding: 20px 35px;
+            border-bottom: 3px solid #F4C430;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .header h1 { color: white; font-size: 26px; }
+        .header h1 i { color: #F4C430; margin-left: 10px; }
+        .badge { background: rgba(244,196,48,0.2); padding: 6px 18px; border-radius: 40px; color: #F4C430; font-weight: 600; }
+        
+        /* قسم المشكلة والحل */
+        .info-section {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			gap: 25px;
+			padding: 30px 35px 10px 35px;
+		}
+
+		/* الكارد العام */
+		.info-card {
+			border-radius: 28px;
+			padding: 22px;
+			position: relative;
+			overflow: hidden;
+			transition: 0.3s ease;
+			border: 1px solid rgba(0,0,0,0.05);
+		}
+
+		.info-card:hover {
+			transform: translateY(-4px);
+		}
+
+		/* عنوان الكارد */
+		.card-title {
+			font-size: 18px;
+			font-weight: 800;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			margin-bottom: 15px;
+		}
+
+		/* UL تحسين */
+		.info-card ul {
+			list-style: none;
+			padding: 0;
+			margin: 0;
+		}
+
+		.info-card li {
+			position: relative;
+			padding-right: 28px;
+			margin-bottom: 12px;
+			line-height: 1.7;
+			font-size: 14px;
+		}
+
+		/* bullet احترافي */
+		.info-card li::before {
+			content: "•";
+			position: absolute;
+			right: 0;
+			font-size: 20px;
+			top: -2px;
+		}
+
+		
+        
+        /* أزرار التحكم */
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            padding: 20px 35px;
+        }
+        .btn-map {
+            background: white;
+            border: 1px solid #ccc;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: 'Cairo';
+        }
+        .btn-map.active, .btn-map:hover { background: #F4C430; border-color: #F4C430; color: #145A32; }
+        
+        /* الخريطة */
+        .map-wrapper { padding: 0 35px; }
+        #map { height: 500px; width: 100%; border-radius: 28px; border: 2px solid #F4C430; z-index: 1; }
+        
+        /* الإحصائيات */
+        .stats {
+            background: #f0f5ec;
+            margin: 20px 35px;
+            padding: 15px 25px;
+            border-radius: 60px;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .stat { display: flex; align-items: center; gap: 8px; font-weight: 600; color: #145A32; }
+        
+        /* قائمة المشاريع */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+            padding: 0 35px 30px 35px;
+        }
+	
+        .project-card {
+			position: relative;
+			padding: 15px;
+			padding-top: 45px; 
+			overflow: hidden;
+            background: white;
+            border-radius: 24px;
+            border: 1px solid #e0e8dc;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+		.project-card .edit-icon{
+			position: absolute;
+			top: 10px;
+			right: 10px;
+		}
+        .project-card:hover { transform: translateY(-4px); border-color: #F4C430; box-shadow: 0 10px 20px rgba(0,0,0,0.1); }
+        .cat-status { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .category { background: #F4C43020; padding: 4px 12px; border-radius: 30px; font-size: 12px; font-weight: 700; color: #b47c00; }
+        .status { font-size: 12px; font-weight: 700; }
+        .status.complete { color: #28a745; }
+        .status.progress { color: #F4C430; }
+        .project-name { font-size: 18px; font-weight: 800; color: #145A32; margin-bottom: 5px; }
+        .location { font-size: 13px; color: #6f8f6f; margin-bottom: 12px; display: flex; align-items: center; gap: 5px; }
+        .progress-bar { background: #e9ece5; border-radius: 20px; height: 8px; margin: 10px 0; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #F4C430, #FFD966); height: 100%; width: 0%; }
+        .donate-btn { background: #145A32; color: white; border: none; padding: 6px 16px; border-radius: 30px; font-size: 12px; font-weight: 600; margin-top: 10px; cursor: pointer; width: 100%; }
+        .donate-btn:hover { background: #F4C430; color: #145A32; }
+        
+        @media (max-width: 700px) {
+            .info-section { grid-template-columns: 1fr; padding: 20px; }
+            .controls, .map-wrapper, .stats, .projects-grid { padding-left: 20px; padding-right: 20px; }
+        }
+        footer { text-align: center; padding: 20px; color: #F4C430aa; font-size: 13px; }
+		.toast-msg{
+			position: fixed;
+			top: 20px;
+			left: 50%;
+			transform: translateX(-50%);
+
+			background: #145A32;
+			color: white;
+			padding: 12px 18px;
+			border-radius: 14px;
+
+			z-index: 99999;
+			box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+
+			font-family: Cairo;
+			font-weight: 600;
+			text-align: center;
+
+			animation: slideDown 0.25s ease-out;
+		}
+		
+		.modal button{
+			padding:8px 14px;
+			border-radius:12px;
+			border:1px solid #ccc;
+			background:#f7f7f7;
+			cursor:pointer;
+		}
+		.modal button:hover{
+			background:#F4C430;
+		}
+		
+		
+		.action-row {
+			display: flex;
+			gap: 10px;
+			margin-top: 12px;
+			align-items: stretch;
+		}
+
+		.btn-action {
+			flex: 1;
+			height: 42px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			border-radius: 30px;
+			font-size: 12px;
+			font-weight: 700;
+			cursor: pointer;
+			border: none;
+			transition: 0.25s ease;
+			font-family: 'Cairo';
+			white-space: nowrap;
+		}
+
+		/* زر التبرع (أساسي) */
+		.btn-donate {
+			background: #145A32;
+			color: white;
+		}
+
+		.btn-donate:hover {
+			background: #F4C430;
+			color: #145A32;
+		}
+
+		/* زر التحقق (ثانوي احترافي) */
+		.btn-roi {
+			background: linear-gradient(135deg, #0E4B2E, #1E8449);
+			color: #fff;
+		}
+
+		.btn-roi:hover {
+			background: linear-gradient(135deg, #F4C430, #FFD966);
+			color: #145A32;
+		}
+		
+		.edit-icon{
+			position: absolute;
+			top: 10px;
+			left: 10px;
+			z-index: 10;
+
+			width: 28px;
+			height: 28px;
+
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			background: white;
+			border-radius: 50%;
+			box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+
+			cursor: pointer;
+			color: #145A32;
+			font-size: 13px;
+			transition: 0.2s;
+		}
+
+		.edit-icon:hover{
+			transform: scale(1.1);
+			background: #F4C430;
+			color: #145A32;
+			opacity: 1;
+
+		}
+		
+		.add-btn{
+			background: linear-gradient(135deg, #F4C430, #FFD966);
+			color: #145A32;
+
+			border: none;
+			border-radius: 30px;
+
+			padding: 10px 18px;
+
+			font-family: 'Cairo';
+			font-weight: 700;
+			font-size: 13px;
+
+			display: flex;
+			align-items: center;
+			gap: 8px;
+
+			cursor: pointer;
+
+			box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+
+			transition: 0.25s;
+		}
+
+		.add-btn:hover{
+			transform: translateY(-2px) scale(1.05);
+			box-shadow: 0 8px 25px rgba(244,196,48,0.4);
+		}
+    </style>
+</head>
+<body>
+		<button class="add-btn" onclick="comingSoon()">
+            <i class="fas fa-plus"></i>
+            إضافة تبرع
+        </button>
+<div class="main-wrapper">
+    <div class="header">
+        <h1><i class="fas fa-map-marked-alt"></i> خريطة الشراكة الوقفية</h1>
+
+        <div class="badge"><i class="fas fa-shield-alt"></i> وزارة الأوقاف العمانية</div>
+    </div>
+    
+    
+
+    <div class="controls">
+        <button class="btn-map active" id="satelliteBtn"><i class="fas fa-satellite"></i> القمر الصناعي</button>
+        <button class="btn-map" id="streetBtn"><i class="fas fa-map"></i> عرض الشارع</button>
+        <button class="btn-map filter-btn" data-filter="all">🌍 الكل</button>
+        <button class="btn-map filter-btn" data-filter="education">📚 تعليمي</button>
+        <button class="btn-map filter-btn" data-filter="health">🏥 صحي</button>
+        <button class="btn-map filter-btn" data-filter="mosque">🕌 مساجد</button>
+        <button class="btn-map filter-btn" data-filter="water">💧 مائي</button>
+        <button class="btn-map filter-btn" data-filter="charity">🤝 إغاثي</button>
+    </div>
+
+    <div class="map-wrapper">
+        <div id="map"></div>
+    </div>
+
+    <div class="stats" id="statsArea"></div>
+    <div class="projects-grid" id="projectsContainer"></div>
+</div>
+<footer><i class="fas fa-map-marked-alt"></i> الخريطة التفاعلية للأوقاف – تعرض المشاريع مع الحدود الإدارية ونسب التبرع | سلطنة عمان</footer>
+
+<script>
+    const currentUser = JSON.parse(localStorage.getItem('rafid_user'));
+
+	if(currentUser?.role === "admin"){
+		console.log("Admin Mode");
+	} else {
+		console.log("User Mode");
+	}
+	
+	document.addEventListener("DOMContentLoaded", function(){
+
+		if(currentUser?.role !== "admin"){
+			document.querySelector(".add-btn").style.display = "none";
+		}
+
+	});
+    // ================= البيانات (15 مشروعاً مع الحالة ونسبة التبرع) =================
+	let projectsData;
+
+	if(localStorage.getItem("projectsData")){
+		projectsData = JSON.parse(localStorage.getItem("projectsData"));
+	}else{
+		projectsData = [
+			{ id:1, name:"وقف جامعة نزوى", type:"education", lat:22.9333, lng:57.5333, location:"ولاية نزوى", need:"متوسط", status:"قيد الإنشاء", collected:420000, target:600000, roi: 48000 },
+
+			{ id:2, name:"وقف مستشفى صور", type:"health", lat:22.5667, lng:59.5289, location:"ولاية صور", need:"عالي", status:"قيد الإنشاء", collected:310000, target:500000, roi: 40000 },
+
+			{ id:3, name:"جامع السلطان قابوس", type:"mosque", lat:23.5889, lng:58.4089, location:"مسقط", need:"منخفض", status:"مكتمل", collected:1200000, target:1200000, roi: 72000 },
+
+			{ id:4, name:"وقف فلج دارس", type:"water", lat:22.9689, lng:57.2996, location:"ولاية بهلا", need:"عالي", status:"قيد الإنشاء", collected:95000, target:200000, roi: 18000 },
+
+			{ id:5, name:"وقف إطعام صحم", type:"charity", lat:24.1722, lng:56.8886, location:"ولاية صحم", need:"عالي", status:"قيد الإنشاء", collected:67000, target:150000, roi: 12000 },
+
+			{ id:6, name:"وقف كلية العلوم الصحية", type:"education", lat:23.5949, lng:58.5399, location:"مسقط", need:"متوسط", status:"مكتمل", collected:800000, target:800000, roi: 64000 },
+
+			{ id:7, name:"وقف مستشفى عبري", type:"health", lat:23.2418, lng:56.4877, location:"ولاية عبري", need:"عالي", status:"قيد الإنشاء", collected:180000, target:350000, roi: 28000 },
+
+			{ id:8, name:"وقف مسجد الخوير", type:"mosque", lat:23.5951, lng:58.4179, location:"الخوير", need:"متوسط", status:"مكتمل", collected:450000, target:450000, roi: 30000 },
+
+			{ id:9, name:"وقف آبار المزيونة", type:"water", lat:19.9764, lng:55.6164, location:"المزيونة", need:"عالي", status:"قيد الإنشاء", collected:45000, target:120000, roi: 10000 },
+
+			{ id:10, name:"وقف كسوة الشتاء", type:"charity", lat:22.6704, lng:58.1454, location:"ولاية إبراء", need:"عالي", status:"قيد الإنشاء", collected:32000, target:80000, roi: 7000 },
+
+			{ id:11, name:"وقف مدرسة الجيل الجديد", type:"education", lat:23.7914, lng:57.4284, location:"الرستاق", need:"عالي", status:"قيد الإنشاء", collected:95000, target:250000, roi: 20000 },
+
+			{ id:12, name:"وقف مركز الأورام", type:"health", lat:23.6041, lng:58.4346, location:"مسقط", need:"متوسط", status:"مكتمل", collected:950000, target:950000, roi: 75000 },
+
+			{ id:13, name:"وقف مسجد السيب", type:"mosque", lat:23.6803, lng:58.1991, location:"السيب", need:"متوسط", status:"قيد الإنشاء", collected:220000, target:400000, roi: 30000 },
+
+			{ id:14, name:"وقف أفلاج نزوى", type:"water", lat:22.9194, lng:57.5328, location:"نزوى", need:"عالي", status:"قيد الإنشاء", collected:55000, target:180000, roi: 15000 },
+
+			{ id:15, name:"وقف إغاثة الجبل الأخضر", type:"charity", lat:23.0667, lng:57.6833, location:"الجبل الأخضر", need:"عالي", status:"قيد الإنشاء", collected:28000, target:100000, roi: 9000 }
+		];
+
+		localStorage.setItem("projectsData", JSON.stringify(projectsData));
+	}
+    
+    let map, satelliteLayer, streetLayer, currentLayer = 'satellite';
+    let markers = [];
+    let currentFilter = 'all';
+
+    // حساب النسبة
+    function getPercent(collected, target) { return Math.min(100, Math.round((collected / target) * 100)); }
+
+    // أيقونة مخصصة
+    function getIcon(type, status) {
+        let color = "#F4C430", iconClass = "fa-hand-holding-heart";
+        if (type === "education") { color = "#2196F3"; iconClass = "fa-graduation-cap"; }
+        else if (type === "health") { color = "#dc3545"; iconClass = "fa-hospital-user"; }
+        else if (type === "mosque") { color = "#28a745"; iconClass = "fa-mosque"; }
+        else if (type === "water") { color = "#17a2b8"; iconClass = "fa-water"; }
+        else if (type === "charity") { color = "#fd7e14"; iconClass = "fa-hand-holding-heart"; }
+        if (status === "مكتمل") color = "#6c757d";
+        return L.divIcon({
+            html: `<div style="background-color:${color}; width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; border:2px solid white; box-shadow:0 2px 6px black;"><i class="fas ${iconClass}" style="color:white; font-size:16px;"></i></div>`,
+            iconSize: [34,34], popupAnchor: [0, -15]
+        });
+    }
+
+    // عرض العلامات
+    function updateMarkers(projects) {
+        markers.forEach(m => map.removeLayer(m));
+        markers = [];
+        projects.forEach(p => {
+			const roiHTML = `
+				<div style="margin-top:6px; font-size:13px;">
+					📈 العائد المالي: <b>${p.roi || 0} ريال</b>
+				</div>
+			`;
+			let verifyBtn = "";
+
+			if(currentUser?.role === "admin"){
+				verifyBtn = `
+				<button onclick="verifyROI(${p.id})"
+				style="
+					margin-top:8px;
+					background: linear-gradient(135deg,#0E4B2E,#1E8449);
+					color:white;
+					border:none;
+					padding:8px 10px;
+					border-radius:20px;
+					font-size:12px;
+					font-weight:700;
+					width:100%;
+					cursor:pointer;
+					transition:0.2s;
+				">
+					 تحقق من العائد
+				</button>
+				`;
+			}
+            const percent = getPercent(p.collected, p.target);
+            const remaining = p.target - p.collected;
+            const statusText = p.status === 'مكتمل' ? '✅ مكتمل' : '🚧 قيد الإنشاء';
+           const popup = `
+					<div style="
+						text-align:right;
+						font-family:Cairo;
+						min-width:240px;
+						position:relative;
+						padding-top:18px;
+					">
+					${currentUser?.role === "admin" ? `
+						<div style="
+							position:absolute;
+							top:0;
+							right:0;
+						">
+							
+							<div class="edit-icon" onclick="editProject(${p.id})" title="تعديل">
+								<i class="fas fa-pen-to-square"></i>
+							</div>
+						</div>
+					` : ""}
+                    <b style="color:#145A32; font-size:16px;">${p.name}</b><br>
+                    <span>📌 ${statusText}</span><br>
+                    <i class="fas fa-map-marker-alt"></i> ${p.location}<br>
+					 ${roiHTML}
+                    <div style="background:#e9ece5; border-radius:10px; height:6px; margin:8px 0;"><div style="background:linear-gradient(90deg,#F4C430,#FFD966); width:${percent}%; height:6px; border-radius:10px;"></div></div>
+                    💰 تم جمع: ${p.collected.toLocaleString()} / ${p.target.toLocaleString()} ريال<br>
+                    📊 نسبة الإنجاز: ${percent}% | ⏳ المتبقي: ${remaining.toLocaleString()}<br>
+					<button onclick="donateNow(${p.id})"
+					style="
+						background: linear-gradient(135deg,#F4C430,#FFD966);
+						border:none;
+						padding:8px 12px;
+						border-radius:25px;
+						margin-top:10px;
+						width:100%;
+						font-weight:bold;
+						cursor:pointer;
+						color:#145A32;
+						transition:0.2s;
+					">
+						 تبرع الآن
+					</button>
+                     ${verifyBtn}
+					 
+					
+				</div>`;
+            const marker = L.marker([p.lat, p.lng], { icon: getIcon(p.type, p.status) }).bindPopup(popup);
+            marker.project = p;
+            marker.addTo(map);
+            markers.push(marker);
+        });
+    }
+
+    
+
+    window.showDetail = function(id) {
+        const proj = projectsData.find(p => p.id === id);
+        if(!proj) return;
+        map.setView([proj.lat, proj.lng], 12);
+        const marker = markers.find(m => m.project?.id === id);
+        if(marker) marker.openPopup();
+    };
+
+    // عرض القائمة
+    function renderList(projects) {
+        const container = document.getElementById('projectsContainer');
+        container.innerHTML = '';
+        projects.forEach(p => {
+            const percent = getPercent(p.collected, p.target);
+            const remaining = p.target - p.collected;
+            const typeName = { education:"📚 تعليمي", health:"🏥 صحي", mosque:"🕌 مساجد", water:"💧 مائي", charity:"🤝 إغاثي" }[p.type];
+            const statusClass = p.status === 'مكتمل' ? 'complete' : 'progress';
+            const statusText = p.status === 'مكتمل' ? '✅ مكتمل' : '🚧 قيد الإنشاء';
+            const card = document.createElement('div');
+            card.className = 'project-card';
+            card.onclick = () => window.showDetail(p.id);
+            card.innerHTML = `
+				${currentUser?.role === "admin" ? `
+					<div class="edit-icon"
+						 onclick="event.stopPropagation(); editProject(${p.id})"
+						 title="تعديل">
+						<i class="fas fa-pen-to-square"></i>
+					</div>
+				` : ""}
+				<div class="cat-status">
+					<span class="category">${typeName}</span>
+					<span class="status ${statusClass}">${statusText}</span>
+				</div>
+
+				<div class="project-name">${p.name}</div>
+
+				<div class="location">
+					<i class="fas fa-map-marker-alt"></i> ${p.location}
+				</div>
+
+				<div class="progress-bar">
+					<div class="progress-fill" style="width:${Math.min(percent,100)}%;"></div>
+				</div>
+
+				<div style="display:flex; justify-content:space-between; font-size:13px;">
+					<span>تم: ${(p.collected ?? 0).toLocaleString()}</span>
+					<span>الهدف: ${(p.target ?? 0).toLocaleString()}</span>
+				</div>
+
+				<div style="font-size:13px; margin-top:5px;">
+				⏳ المتبقي: ${(remaining ?? 0).toLocaleString()} ريال (${percent}%)
+				</div>
+
+				<div style="font-size:13px; margin-top:6px;">
+				📈 العائد المالي: 
+				<b style="color:${p.roi > 50000 ? "#1E8449" : "#C0392B"}">
+				${(p.roi ?? 0).toLocaleString()} ريال
+				</b>
+				</div>
+
+				<div class="action-row">
+
+					<button class="btn-action btn-donate"
+						onclick="event.stopPropagation(); donateNow(${p.id})">
+						تبرع الآن
+					</button>
+
+					${currentUser?.role === "admin" ? `
+						<button class="btn-action btn-roi"
+							onclick="event.stopPropagation(); verifyROI(${p.id})">
+							تحقق من العائد
+						</button>
+					` : ""}
+
+				</div>
+				
+				
+			`;
+            container.appendChild(card);
+        });
+        // الإحصائيات
+        const statsDiv = document.getElementById('statsArea');
+        const high = projects.filter(p => p.need === 'عالي').length;
+        const inProg = projects.filter(p => p.status === 'قيد الإنشاء').length;
+        const comp = projects.filter(p => p.status === 'مكتمل').length;
+        statsDiv.innerHTML = `<div class="stat"><i class="fas fa-list"></i> إجمالي: ${projects.length}</div>
+                              <div class="stat"><i class="fas fa-chart-line" style="color:#dc3545;"></i> احتياج عالي: ${high}</div>
+                              <div class="stat"><i class="fas fa-hard-hat"></i> قيد الإنشاء: ${inProg}</div>
+                              <div class="stat"><i class="fas fa-check-circle" style="color:#28a745;"></i> مكتمل: ${comp}</div>`;
+    }
+
+    function filterProjects() {
+        let filtered = (currentFilter === 'all') ? [...projectsData] : projectsData.filter(p => p.type === currentFilter);
+        updateMarkers(filtered);
+        renderList(filtered);
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            if(btn.getAttribute('data-filter') === currentFilter) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    // إضافة حدود عمان (GeoJSON حقيقي)
+    function addOmanBoundary() {
+        fetch('https://raw.githubusercontent.com/ihmpm/oman-geojson/main/oman_governorates.geojson')
+            .then(res => res.json())
+            .then(data => {
+                L.geoJSON(data, {
+                    style: { color: '#F4C430', weight: 2.5, fillOpacity: 0.08, fillColor: '#F4C430' },
+                    onEachFeature: (f, layer) => { if(f.properties?.name) layer.bindTooltip(f.properties.name); }
+                }).addTo(map);
+            })
+            .catch(() => {
+                // حدود يدوية احتياطية
+                const manual = [[[23.45,58.20],[23.75,58.60],[23.55,58.80],[23.30,58.50]], [[22.70,57.00],[23.20,57.30],[22.90,57.80],[22.40,57.40]]];
+                manual.forEach(coords => L.polygon(coords, { color: '#F4C430', weight: 2, fillOpacity: 0.05 }).addTo(map).bindTooltip('محافظة'));
+            });
+    }
+
+    // تهيئة الخريطة
+    function initMap() {
+        satelliteLayer = L.tileLayer.provider('Esri.WorldImagery', { attribution: 'Esri' });
+        streetLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', { attribution: 'OSM', subdomains: 'abcd' });
+        map = L.map('map').setView([21.8, 57.0], 7);
+        satelliteLayer.addTo(map);
+        addOmanBoundary();
+        filterProjects();
+    }
+
+    // تبديل الطبقة
+    document.getElementById('satelliteBtn').onclick = () => {
+        map.removeLayer(streetLayer); satelliteLayer.addTo(map);
+        document.getElementById('satelliteBtn').classList.add('active');
+        document.getElementById('streetBtn').classList.remove('active');
+    };
+    document.getElementById('streetBtn').onclick = () => {
+        map.removeLayer(satelliteLayer); streetLayer.addTo(map);
+        document.getElementById('streetBtn').classList.add('active');
+        document.getElementById('satelliteBtn').classList.remove('active');
+    };
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            currentFilter = e.target.getAttribute('data-filter');
+            filterProjects();
+        });
+    });
+
+    initMap();
+	
+	
+	
+	let selectedProject = null;
+	let selectedAmount = 0;
+
+	function donateNow(id) {
+		selectedProject = projectsData.find(p => p.id === id);
+
+		document.getElementById("donationTitle").innerText = selectedProject.name;
+
+		const remaining = selectedProject.target - selectedProject.collected;
+
+		document.getElementById("donationInfo").innerText =
+			`المبلغ المتبقي: ${remaining.toLocaleString()} ريال`;
+
+		document.getElementById("donationModal").style.display = "flex";
+	}
+
+	function closeModal() {
+		document.getElementById("donationModal").style.display = "none";
+	}
+
+	function setAmount(val) {
+		selectedAmount = val;
+		document.getElementById("customAmount").value = val;
+	}
+
+	
+	function confirmDonation() {
+		let amount = parseInt(document.getElementById("customAmount").value);
+		if (!amount || amount <= 0) {
+			alert("أدخل مبلغ صحيح");
+			return;
+		}
+		selectedProject.collected += amount;
+		closeModal();
+		filterProjects();
+
+		// انتقل إلى صفحة الدفع
+		window.location.href = 'Payment.html';
+	}
+	
+	function closeSuccess() {
+		document.getElementById("successModal").style.display = "none";
+	}
+	
+	let selectedROIProject = null;
+
+	function verifyROI(id){
+		selectedROIProject = projectsData.find(p => p.id === id);
+
+		document.getElementById("roiText").innerText =
+			`هل العائد (${selectedROIProject.roi} ريال) مناسب لهذا المشروع؟`;
+
+		document.getElementById("roiModal").style.display = "flex";
+	}
+	
+	function checkROI(){
+		const p = selectedROIProject;
+
+		let msg = "";
+
+		if(p.roi > 50000){
+			msg = "✅ العائد مناسب وممتاز لهذا المشروع";
+		} else if(p.roi > 20000){
+			msg = "⚠️ العائد متوسط ويحتاج مراجعة";
+		} else {
+			msg = "❌ العائد منخفض ويحتاج تعديل";
+		}
+
+		document.getElementById("roiText").innerText = msg;
+	}
+	
+	
+	function closeROI(){
+		document.getElementById("roiModal").style.display = "none";
+		selectedROIProject = null;
+	}
+	
+	function editProject(id){
+		window.location.href = `edit.html?id=${id}`;
+	}
+	
+	function comingSoon(){
+    const toast = document.createElement("div");
+    toast.className = "toast-msg";
+    toast.innerHTML = `<i class="fas fa-clock"></i> إضافة تبرع جديد ستكون متاحة قريباً`;
+
+    document.body.appendChild(toast);
+
+    setTimeout(()=>{
+        toast.remove();
+    },2500);
+}
+</script>
+
+
+<div id="donationModal" style="
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+">
+    <div style="
+        background:white;
+        width:90%;
+        max-width:420px;
+        border-radius:20px;
+        padding:20px;
+        text-align:center;
+        font-family:Cairo;
+    ">
+        <h3 id="donationTitle" style="color:#145A32; margin-bottom:10px;"></h3>
+        
+        <p id="donationInfo" style="font-size:14px; margin-bottom:15px;"></p>
+
+        <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button onclick="setAmount(5)">5 ر.ع</button>
+            <button onclick="setAmount(10)">10 ر.ع</button>
+            <button onclick="setAmount(20)">20 ر.ع</button>
+        </div>
+
+        <input id="customAmount" type="number" placeholder="مبلغ مخصص" style="
+            width:100%;
+            margin-top:10px;
+            padding:8px;
+            border-radius:10px;
+            border:1px solid #ccc;
+        "/>
+
+        <button onclick="confirmDonation()" style="
+            margin-top:15px;
+            width:100%;
+            background:#145A32;
+            color:white;
+            padding:10px;
+            border:none;
+            border-radius:15px;
+            font-weight:bold;
+            cursor:pointer;
+        ">
+            تأكيد التبرع 
+        </button>
+
+        <button onclick="closeModal()" style="
+            margin-top:10px;
+            background:none;
+            border:none;
+            color:red;
+            cursor:pointer;
+        ">
+            إغلاق
+        </button>
+    </div>
+	
+	
+</div>
+<!-- Success Modal -->
+	<div id="successModal" style="
+		display:none;
+		position:fixed;
+		top:0; left:0;
+		width:100%; height:100%;
+		background:rgba(0,0,0,0.55);
+		justify-content:center;
+		align-items:center;
+		z-index:10000;
+	">
+		<div style="
+			background: linear-gradient(135deg, #ffffff, #f3f8f3);
+			width:90%;
+			max-width:380px;
+			border-radius:24px;
+			padding:25px;
+			text-align:center;
+			font-family:Cairo;
+			border:2px solid #F4C430;
+			box-shadow:0 10px 30px rgba(0,0,0,0.2);
+		">
+			<div style="font-size:50px; color:#28a745; margin-bottom:10px;">
+				<i class="fas fa-circle-check"></i>
+			</div>
+
+			<h2 style="color:#145A32; margin-bottom:10px;">
+				تم التبرع بنجاح
+			</h2>
+
+			<p id="successText" style="font-size:14px; color:#444; margin-bottom:15px;"></p>
+
+			<button onclick="closeSuccess()" style="
+				background:linear-gradient(135deg,#F4C430,#FFD966);
+				color:#145A32;
+				border:none;
+				padding:10px 18px;
+				border-radius:30px;
+				font-weight:bold;
+				cursor:pointer;
+				width:100%;
+			">
+				حسناً
+			</button>
+		</div>
+	</div>
+	
+	<div id="roiModal" style="
+		display:none;
+		position:fixed;
+		top:0; left:0;
+		width:100%; height:100%;
+		background:rgba(0,0,0,0.6);
+		justify-content:center;
+		align-items:center;
+		z-index:10000;
+	">
+		<div style="
+			background:white;
+			width:90%;
+			max-width:400px;
+			border-radius:25px;
+			padding:25px;
+			text-align:center;
+			font-family:Cairo;
+			box-shadow:0 15px 40px rgba(0,0,0,0.3);
+		">
+			<h3 style="color:#145A32; margin-bottom:10px;">
+				🔍 التحقق من العائد
+			</h3>
+
+			<p id="roiText" style="font-size:14px; margin-bottom:20px; color:#444;">
+			</p>
+
+			<div style="display:flex; gap:10px;">
+				
+				<button onclick="checkROI()"
+				style="
+					flex:1;
+					background:#F4C430;
+					color:#145A32;
+					border:none;
+					padding:10px;
+					border-radius:20px;
+					font-weight:700;
+					cursor:pointer;
+				">
+					تحقق
+				</button>
+
+				<button onclick="closeROI()"
+				style="
+					flex:1;
+					background:#145A32;
+					color:white;
+					border:none;
+					padding:10px;
+					border-radius:20px;
+					font-weight:700;
+					cursor:pointer;
+				">
+					حسناً
+				</button>
+
+			</div>
+		</div>
+	</div>
+
+</body>
+</html>

@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>مُنْجِزْ | إنشاء حساب جديد</title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+	
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0f3b2c 0%, #1a5c3e 50%, #0f3b2c 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        /* Main Card Container */
+        .register-container {
+            max-width: 550px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .register-card {
+            background: white;
+            border-radius: 48px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .register-card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Header */
+        .register-header {
+            background: linear-gradient(135deg, #0f3b2c, #2b7a4b);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .register-header .logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .register-header .logo i {
+            margin-left: 10px;
+        }
+
+        .register-header h1 {
+            font-size: 1.8rem;
+            margin: 0.5rem 0;
+        }
+
+        .register-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Body */
+        .register-body {
+            padding: 2rem;
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            font-size: 0.9rem;
+        }
+
+        .form-group label i {
+            color: #2b7a4b;
+            margin-left: 8px;
+            width: 20px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            font-family: 'Tajawal', sans-serif;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(43, 122, 75, 0.1);
+        }
+
+        .form-group input.error {
+            border-color: #dc2626;
+            background: #fef2f2;
+        }
+
+        .error-message {
+            color: #dc2626;
+            font-size: 0.75rem;
+            margin-top: 0.3rem;
+            display: block;
+        }
+
+        .password-hint {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-top: 0.3rem;
+        }
+		.password-rules {
+			list-style: none;
+			padding: 0;
+			font-size: 14px;
+			margin-top: 10px;
+		}
+
+		.password-rules li {
+			margin-bottom: 5px;
+			color: #999;
+		}
+
+		.password-rules li.valid {
+			color: green;
+		}
+
+		.password-rules li.invalid {
+			color: red;
+		}
+
+		.strength-container {
+			width: 100%;
+			height: 6px;
+			background: #eee;
+			border-radius: 5px;
+			margin-top: 10px;
+		}
+
+		#strengthBar {
+			height: 100%;
+			width: 0%;
+			border-radius: 5px;
+			transition: 0.3s;
+		}
+
+        /* Terms Checkbox */
+        .terms-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 1.5rem 0;
+        }
+
+        .terms-group input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .terms-group label {
+            margin: 0;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .terms-group a {
+            color: #2b7a4b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        /* Buttons */
+        .btn-register {
+            width: 100%;
+            background: linear-gradient(135deg, #1f5e3e, #2b7a4b);
+            border: none;
+            padding: 14px;
+            border-radius: 40px;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .btn-register:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .login-link a {
+            color: #2b7a4b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 12px 16px;
+            border-radius: 20px;
+            margin-bottom: 1.5rem;
+            display: none;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-success {
+            background: #22c55e20;
+            border: 1px solid #22c55e;
+            color: #166534;
+        }
+
+        .alert-error {
+            background: #ef444420;
+            border: 1px solid #ef4444;
+            color: #b91c1c;
+        }
+
+        .alert i {
+            font-size: 1.2rem;
+        }
+
+        /* Success Animation */
+        .success-check {
+            text-align: center;
+            margin-bottom: 1rem;
+        }
+
+        .success-check i {
+            font-size: 4rem;
+            color: #22c55e;
+        }
+
+        /* Footer */
+        .register-footer {
+            background: #f1f5f9;
+            padding: 1rem;
+            text-align: center;
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body {
+                padding: 1rem;
+            }
+            .register-body {
+                padding: 1.5rem;
+            }
+            .register-header {
+                padding: 1.5rem;
+            }
+            .register-header h1 {
+                font-size: 1.4rem;
+            }
+        }
+		
+		.home-btn {
+			position: fixed;
+			top: 20px;
+			right: 20px;
+
+			width: 50px;
+			height: 50px;
+
+			background: linear-gradient(135deg, #0f3b2c, #2b7a4b);
+			color: white;
+
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			border-radius: 50%;
+			text-decoration: none;
+
+			font-size: 20px;
+
+			box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+			z-index: 9999;
+
+			transition: all 0.3s ease;
+		}
+
+		/* Hover Effect */
+		.home-btn:hover {
+			transform: scale(1.1);
+			box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+		}
+		#phone {
+			direction: ltr;
+			text-align: left;
+		}
+
+		#phone::placeholder {
+			direction: rtl;
+			text-align: right;
+		}
+		 .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f3b2c, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo i {
+            color: #2b7a4b;
+            margin-left: 8px;
+        }
+		
+		.logo {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.logo img {
+			width: 48px;
+			height: 48px;
+			object-fit: contain;
+		}
+
+		.logo span {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #0f3b2c;
+		}
+		
+		.logo-wrapper {
+			display: flex;
+			justify-content: center;
+			margin-bottom: 15px;
+		}
+
+		.logo-circle {
+			width: 95px;
+			height: 95px;
+			border-radius: 50%;
+			background: #ffffff; /* بدل الشفافية */
+			backdrop-filter: blur(10px);
+
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			border: 2px solid rgba(244, 196, 48, 0.7);
+
+			box-shadow:
+				0 0 30px rgba(244, 196, 48, 0.3),
+				inset 0 0 12px rgba(255,255,255,0.15);
+		}
+
+		.logo-circle:hover {
+			transform: scale(1.05);
+			box-shadow:
+				0 0 35px rgba(244, 196, 48, 0.4),
+				inset 0 0 10px rgba(255,255,255,0.15);
+		}
+
+		.logo-circle img {
+			width: 75%;
+			height: 75%;
+			object-fit: contain;
+			display: block;
+
+			border-radius: 12px; /* يكسر حدة المربع */
+			background: transparent;
+		}
+		 .platform-name {
+            font-size: 36px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 2px;
+        }
+
+        .platform-name span {
+            color: white;
+        }
+    </style>
+</head>
+<body>
+<a href="Platform-1.html" class="home-btn">
+    <i class="fas fa-home"></i>
+</a>
+<div class="register-container">
+    <div class="register-card">
+        <div class="register-header">
+            <div class="logo-wrapper">
+				<div class="logo-circle">
+						<img src="logo.png" alt="logo">
+				</div>
+			</div>
+			<div class="platform-name">
+				<span>مُنْجِزْ</span>
+			</div>
+            <h1>إنشاء حساب جديد</h1>
+            <p>انضم إلى منصة  مُنْجِزْ وابدأ رحلتك الوقفية الرقمية</p>
+        </div>
+
+        <div class="register-body">
+            <!-- Alert Messages -->
+            <div id="alertSuccess" class="alert alert-success">
+                <i class="fas fa-check-circle"></i>
+                <span id="successMessage"></span>
+            </div>
+            <div id="alertError" class="alert alert-error">
+                <i class="fas fa-exclamation-circle"></i>
+                <span id="errorMessage"></span>
+            </div>
+
+            <!-- Registration Form -->
+            <form id="registerForm" action="#">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> الاسم الكامل</label>
+                    <input type="text" id="fullName" placeholder="أدخل اسمك الثلاثي" autocomplete="off">
+                    <span class="error-message" id="nameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                    <input type="email" id="email" placeholder="example@domain.com" autocomplete="off">
+                    <span class="error-message" id="emailError"></span>
+                </div>
+
+				<div class="form-group">
+					<label><i class="fas fa-phone"></i> رقم الهاتف</label>
+					<input type="tel" id="phone" placeholder="أدخل رقم هاتفك">
+					<span class="error-message" id="phoneError"></span>
+				</div>
+
+                <div class="form-group">
+					<label><i class="fas fa-lock"></i> كلمة المرور</label>
+					<input type="password" id="password" placeholder="********">
+
+					<!-- Checklist -->
+					<ul class="password-rules" id="passwordRules">
+						<li id="rule-length">❌ 8 أحرف على الأقل</li>
+						<li id="rule-upper">❌ حرف كبير (A-Z)</li>
+						<li id="rule-lower">❌ حرف صغير (a-z)</li>
+						<li id="rule-number">❌ رقم (0-9)</li>
+						<li id="rule-symbol">❌ رمز (!@#$)</li>
+					</ul>
+
+					<!-- Strength Bar -->
+					<div class="strength-container">
+						<div id="strengthBar"></div>
+					</div>
+					<span id="strengthText"></span>
+				</div>
+
+				<div class="form-group" id="confirmGroup" style="display:none;">
+					<label><i class="fas fa-check-circle"></i> تأكيد كلمة المرور</label>
+					<input type="password" id="confirmPassword" placeholder="أعد كتابة كلمة المرور">
+					<span class="error-message" id="confirmError"></span>
+				</div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-building"></i> نوع المستخدم</label>
+                    <select id="userType">
+                        <option value="individual">👤 فرد (واقف / مستفيد)</option>
+                        <option value="charity">🏢 جهة خيرية / مؤسسة وقفية</option>
+                        <option value="investor">💰 مستثمر وقفي</option>
+                    </select>
+                </div>
+
+                <div class="terms-group">
+                    <input type="checkbox" id="termsCheckbox">
+                    <label>أوافق على <a href="#">الشروط والأحكام</a> و <a href="#">سياسة الخصوصية</a></label>
+                </div>
+
+                <button type="submit" class="btn-register" id="registerBtn">
+                    <i class="fas fa-user-plus"></i> إنشاء حساب 
+                </button>
+
+                <div class="login-link">
+                    لديك حساب بالفعل؟ <a href="Login_Page.html" id="loginLink">تسجيل الدخول</a>
+                </div>
+            </form>
+        </div>
+
+        <div class="register-footer">
+            <i class="fas fa-shield-alt"></i> معلوماتك آمنة ومشفرة | © 2025 مُنْجِزْ
+        </div>
+    </div>
+</div>
+
+<script>
+    const form = document.getElementById('registerForm');
+    const fullNameInput = document.getElementById('fullName');
+    const emailInput = document.getElementById('email');
+    const phoneInput = document.getElementById('phone');
+    const userTypeSelect = document.getElementById('userType');
+    const termsCheckbox = document.getElementById('termsCheckbox');
+    const registerBtn = document.getElementById('registerBtn');
+
+    const alertSuccess = document.getElementById('alertSuccess');
+    const alertError = document.getElementById('alertError');
+    const successMessageSpan = document.getElementById('successMessage');
+    const errorMessageSpan = document.getElementById('errorMessage');
+
+    const passwordInput = document.getElementById('password');
+    const confirmInput = document.getElementById('confirmPassword');
+    const confirmGroup = document.getElementById('confirmGroup');
+
+    // ================= ALERT =================
+    function showAlert(type, message) {
+        if (type === 'success') {
+            successMessageSpan.textContent = message;
+            alertSuccess.style.display = 'flex';
+            alertError.style.display = 'none';
+        } else {
+            errorMessageSpan.textContent = message;
+            alertError.style.display = 'flex';
+            alertSuccess.style.display = 'none';
+        }
+
+        setTimeout(() => {
+            alertSuccess.style.display = 'none';
+            alertError.style.display = 'none';
+        }, 4000);
+    }
+
+    function clearErrors() {
+        document.querySelectorAll('.error-message').forEach(e => e.textContent = '');
+        document.querySelectorAll('input').forEach(i => i.classList.remove('error'));
+    }
+
+    // ================= VALIDATION =================
+    function validateFullName(name) {
+        if (!name || name.trim().length < 3) return false;
+        return true;
+    }
+
+    function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function validatePhone() {
+        let phone = phoneInput.value.trim().replace(/\s|-/g, '');
+
+        if (phone.startsWith('+968')) phone = phone.replace('+968', '');
+        else if (phone.startsWith('968')) phone = phone.replace('968', '');
+
+        if (!/^\d{8}$/.test(phone)) {
+            document.getElementById('phoneError').textContent = 'رقم الهاتف يجب أن يكون 8 أرقام';
+            phoneInput.classList.add('error');
+            return false;
+        }
+
+        phoneInput.value = '+968' + phone;
+        return true;
+    }
+
+    // ✅ SINGLE SOURCE OF TRUTH (PASSWORD)
+    function getPasswordState(password) {
+        return {
+            length: password.length >= 8,
+            upper: /[A-Z]/.test(password),
+            lower: /[a-z]/.test(password),
+            number: /\d/.test(password),
+            symbol: /[\W_]/.test(password)
+        };
+    }
+
+    // ================= PASSWORD UI =================
+    passwordInput.addEventListener('input', () => {
+        const state = getPasswordState(passwordInput.value);
+        const score = Object.values(state).filter(Boolean).length;
+
+        updateRule('rule-length', state.length);
+        updateRule('rule-upper', state.upper);
+        updateRule('rule-lower', state.lower);
+        updateRule('rule-number', state.number);
+        updateRule('rule-symbol', state.symbol);
+
+        updateStrength(score);
+
+        confirmGroup.style.display = (score === 5) ? 'block' : 'none';
+    });
+
+    function updateRule(id, valid) {
+        const el = document.getElementById(id);
+        el.classList.toggle('valid', valid);
+        el.classList.toggle('invalid', !valid);
+        el.textContent = valid ? el.textContent.replace('❌', '✔️') : el.textContent.replace('✔️', '❌');
+    }
+
+    function updateStrength(score) {
+        const bar = document.getElementById('strengthBar');
+        const text = document.getElementById('strengthText');
+
+        if (score <= 2) {
+            bar.style.width = '30%';
+            bar.style.background = 'red';
+            text.textContent = 'ضعيف';
+        } else if (score <= 4) {
+            bar.style.width = '60%';
+            bar.style.background = 'orange';
+            text.textContent = 'متوسط';
+        } else {
+            bar.style.width = '100%';
+            bar.style.background = 'green';
+            text.textContent = 'قوي';
+        }
+    }
+
+    confirmInput.addEventListener('blur', () => {
+        if (confirmInput.value !== passwordInput.value) {
+            document.getElementById('confirmError').textContent = 'كلمتا المرور غير متطابقتين';
+        } else {
+            document.getElementById('confirmError').textContent = '';
+        }
+    });
+
+    // ================= STORAGE =================
+    function isEmailExists(email) {
+        const users = JSON.parse(localStorage.getItem('rafid_users') || '[]');
+        return users.some(u => u.email === email);
+    }
+
+    function saveUser(user) {
+        const users = JSON.parse(localStorage.getItem('rafid_users') || '[]');
+        users.push(user);
+        localStorage.setItem('rafid_users', JSON.stringify(users));
+    }
+
+    function generateId() {
+        return Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    }
+
+    // ================= REGISTER =================
+    function handleRegistration(e) {
+        e.preventDefault();
+        clearErrors();
+
+        const fullName = fullNameInput.value.trim();
+        const email = emailInput.value.trim().toLowerCase();
+        const phone = phoneInput.value.trim();
+        const password = passwordInput.value;
+        const confirm = confirmInput.value;
+        const terms = termsCheckbox.checked;
+
+        const state = getPasswordState(password);
+
+        const isPasswordValid = Object.values(state).every(Boolean);
+        const isConfirmValid = password === confirm;
+
+        const isValid =
+            validateFullName(fullName) &&
+            validateEmail(email) &&
+            validatePhone() &&
+            isPasswordValid &&
+            isConfirmValid &&
+            terms;
+
+        if (!isValid) {
+            showAlert('error', 'يرجى تعبئة جميع الحقول بشكل صحيح');
+            return;
+        }
+
+        if (isEmailExists(email)) {
+            showAlert('error', 'البريد الإلكتروني مستخدم مسبقاً');
+            return;
+        }
+
+        const newUser = {
+            id: generateId(),
+            fullName,
+            email,
+            phone,
+            password,
+            userType: userTypeSelect.value,
+            createdAt: new Date().toISOString(),
+            isActive: true
+        };
+
+        saveUser(newUser);
+        localStorage.setItem('rafid_currentUser', JSON.stringify(newUser));
+
+        showAlert('success', `تم إنشاء الحساب بنجاح ${fullName}`);
+
+        registerBtn.disabled = true;
+        registerBtn.innerHTML = 'جاري التحويل...';
+
+        setTimeout(() => {
+            window.location.href = 'Login_Page.html';
+        }, 1500);
+    }
+
+    form.addEventListener('submit', handleRegistration);
+</script>
+</body>
+</html>

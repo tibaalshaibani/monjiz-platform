@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>دفع إلكتروني - سلطنة عمان</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a2f1a, #051f0f);
+            direction: rtl;
+            padding: 40px;
+            color: #145A32;
+        }
+        .payment-container {
+            background: rgba(255,255,255,0.95);
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 24px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            background-color: white;
+        }
+        h2 {
+            color: #145A32;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .field-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .submit-btn {
+            width: 100%;
+            background: #145A32;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .submit-btn:hover {
+            background: #F4C430;
+            color: #145A32;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            font-size: 14px;
+            color: #145A32;
+        }
+        /* نافذة النجاح */
+        #successModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.55);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        #successModal .modal-content {
+            background: linear-gradient(135deg, #ffffff, #f3f8f3);
+            width: 90%;
+            max-width: 380px;
+            border-radius: 24px;
+            padding: 25px;
+            text-align: center;
+            font-family: Cairo;
+            border: 2px solid #F4C430;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        #successModal .success-icon {
+            font-size: 50px;
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+        #successModal h2 {
+            color: #145A32;
+            margin-bottom: 10px;
+        }
+        #successModal p {
+            font-size: 14px;
+            color: #444;
+            margin-bottom: 15px;
+        }
+        #successModal button {
+            background: linear-gradient(135deg, #F4C430, #FFD966);
+            color: #145A32;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <h2>ادخل تفاصيل الدفع</h2>
+        <form id="paymentForm" action="#" method="post">
+            <div class="field-group">
+                <label for="cardNumber">رقم البطاقة</label>
+                <input type="text" id="cardNumber" placeholder="XXXX XXXX XXXX XXXX" required pattern="\d{16}" title="يجب أن يكون 16 رقماً">
+            </div>
+            <div class="field-group">
+                <label for="expiry">تاريخ الانتهاء (MM/YY)</label>
+                <input type="text" id="expiry" placeholder="MM/YY" required pattern="\d{2}/\d{2}" title="أدخل تاريخ بصيغة شهر/سنة (مثلاً 12/24)">
+            </div>
+            <div class="field-group">
+                <label for="cvv">رمز CVV (3 أرقام)</label>
+                <input type="text" id="cvv" placeholder="123" required pattern="\d{3}" title="أدخل رمز CVV مكون من 3 أرقام">
+            </div>
+            <button type="submit" class="submit-btn">إتمام الدفع</button>
+        </form>
+        <div class="footer">هذه صفحة تجريبية لعرض خطوات الدفع | سلطنة عمان</div>
+    </div>
+
+    <!-- نافذة النجاح -->
+    <div id="successModal">
+        <div class="modal-content">
+            <div class="success-icon"><i class="fas fa-circle-check"></i></div>
+            <h2>تم التبرع بنجاح</h2>
+            <p id="successText"></p>
+            <button onclick="goBack()">حسناً</button>
+        </div>
+    </div>
+
+    <script>
+        // تحقق من المدخلات
+        document.getElementById('paymentForm').addEventListener('submit', function(e) {
+            let cardNumber = document.getElementById('cardNumber').value.replace(/\s+/g, '');
+            let expiry = document.getElementById('expiry').value;
+            let cvv = document.getElementById('cvv').value;
+
+            if (cardNumber.length !== 16) {
+                alert('رقم البطاقة يجب أن يكون 16 رقماً.');
+                e.preventDefault();
+                return;
+            }
+
+            let expParts = expiry.split('/');
+            if (expParts.length !== 2 || expParts[0].length !== 2 || expParts[1].length !== 2) {
+                alert('أدخل تاريخ بصيغة شهر/سنة (مثلاً 12/24).');
+                e.preventDefault();
+                return;
+            }
+
+            if (cvv.length !== 3) {
+                alert('رمز CVV يجب أن يكون مكوناً من 3 أرقام.');
+                e.preventDefault();
+                return;
+            }
+
+            // كل شيء صحيح، أظهر رسالة النجاح
+            e.preventDefault(); // منع الإرسال الفعلي
+            // توليد Hash وهمي (Blockchain Simulation)
+			const fakeHash = "0x" + Math.random().toString(16).substring(2, 15);
+
+			// حفظه (اختياري)
+			localStorage.setItem("lastDonationHash", fakeHash);
+
+			// عرض النتيجة
+			document.getElementById('successText').innerText = 
+				`تم استلام التبرع بنجاح. شكراً لدعمك!
+
+			🔗 رقم العملية (Blockchain):
+			${fakeHash}
+
+			 يمكنك استخدام هذا الرقم للتحقق من التبرع لاحقاً.`;
+            document.getElementById('successModal').style.display = 'flex';
+        });
+
+        // وظيفة العودة للصفحة الرئيسية
+        function goBack() {
+            window.location.href = 'Interactive_Map.html'; 
+        }
+    </script>
+    <!-- أيقونات FontAwesome -->
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js"></script>
+</body>
+</html>

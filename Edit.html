@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>تعديل المشروع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+<style>
+body{
+    font-family:Cairo;
+    background:#0a2f1a;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.card{
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    width:90%;
+    max-width:400px;
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border-radius:10px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:20px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+.save{
+    background:#145A32;
+    color:white;
+}
+
+
+.back-btn{
+    position:fixed;
+    top:20px;
+    right:20px;
+
+    width:45px;
+    height:45px;
+
+    background:#F4C430;
+    color:#145A32;
+
+    display:flex;
+    align-items:center;
+    justify-content:center;
+
+    border-radius:50%;
+    font-size:18px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,0.3);
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.back-btn:hover{
+    transform:scale(1.1);
+}
+.toast{
+    position:fixed;
+    top:25px;
+    left:50%;
+    transform:translateX(-50%);
+
+    background:#145A32;
+    color:#F4C430;
+
+    padding:12px 20px;
+    border-radius:25px;
+
+    font-size:14px;
+    font-weight:bold;
+
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+
+    opacity:0;
+    transition:0.3s;
+
+    z-index:9999;
+}
+</style>
+
+</head>
+
+<body>
+<a class="back-btn" onclick="goBack()">
+    <i class="fas fa-arrow-right"></i>
+</a>
+<div class="card">
+    <h3>تعديل المشروع</h3>
+
+
+<input id="name" placeholder="اسم المشروع">
+<input id="location" placeholder="الموقع">
+<input id="collected" type="number" placeholder="المبلغ الحالي">
+<input id="target" type="number" placeholder="الهدف">
+
+<select id="status">
+    <option>قيد الإنشاء</option>
+    <option>مكتمل</option>
+</select>
+
+<button class="save" onclick="save()">حفظ التعديلات</button>
+
+
+</div>
+
+<script>
+let projectId;
+let projects = JSON.parse(localStorage.getItem("projectsData"));
+
+if(!projects){
+    alert("لا توجد بيانات");
+}
+
+// قراءة id من الرابط
+const params = new URLSearchParams(window.location.search);
+projectId = parseInt(params.get("id"));
+
+const project = projects.find(p => p.id === projectId);
+
+// تعبئة البيانات
+document.getElementById("name").value = project.name;
+document.getElementById("location").value = project.location;
+document.getElementById("collected").value = project.collected;
+document.getElementById("target").value = project.target;
+document.getElementById("status").value = project.status;
+
+function save(){
+    project.name = document.getElementById("name").value;
+    project.location = document.getElementById("location").value;
+    project.collected = parseInt(document.getElementById("collected").value);
+    project.target = parseInt(document.getElementById("target").value);
+    project.status = document.getElementById("status").value;
+
+    localStorage.setItem("projectsData", JSON.stringify(projects));
+
+   showToast("تم حفظ التعديلات بنجاح");
+   setTimeout(()=>{
+		window.location.href = "Interactive_Map.html";
+	},1500);
+    window.location.href = "Interactive_Map.html";
+}
+
+function goBack(){
+    window.location.href = "Interactive_Map.html";
+}
+
+function showToast(message){
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.innerText = message;
+
+    document.body.appendChild(toast);
+
+    setTimeout(()=>{
+        toast.style.opacity = "1";
+    },100);
+
+    setTimeout(()=>{
+        toast.style.opacity = "0";
+        setTimeout(()=> toast.remove(),300);
+    },2000);
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة مُنْجِزْ</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at top, #0e4b2e, #041a0e);
+}
+
+/* ================= BACKGROUND ================= */
+.bg {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* طبقة عمق */
+.gradient {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at top, #0e4b2e 0%, #041a0e 75%);
+}
+
+/* ================= SINGLE DIAMOND PATTERN ================= */
+.pattern {
+    position: absolute;
+    width: 120%;
+    height: 120%;
+    opacity: 0.08;
+
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 100 100'%3E%3Cpath fill='none' stroke='%23F4C430' stroke-width='1' d='M50 5 L95 50 L50 95 L5 50 Z'/%3E%3Ccircle cx='50' cy='50' r='18' fill='none' stroke='%23F4C430' stroke-width='0.8'/%3E%3C/svg%3E");
+
+    background-size: 140px;
+    animation: movePattern 25s linear infinite;
+}
+
+/* حركة ناعمة */
+@keyframes movePattern {
+    from { transform: translateY(0); }
+    to { transform: translateY(-120px); }
+}
+
+/* ================= CONTENT ================= */
+.overlay {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    z-index: 2;
+}
+
+/* ================= LOGO ================= */
+		 .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0f3b2c, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+        .logo i {
+            color: #2b7a4b;
+            margin-left: 8px;
+        }
+		
+		.logo {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+		}
+
+		.logo img {
+			width: 48px;
+			height: 48px;
+			object-fit: contain;
+		}
+
+		.logo span {
+			font-size: 1.5rem;
+			font-weight: 800;
+			color: #0f3b2c;
+		}
+		
+		.logo-wrapper {
+			display: flex;
+			justify-content: center;
+			margin-bottom: 15px;
+		}
+
+		.logo-circle {
+			width: 95px;
+			height: 95px;
+			border-radius: 50%;
+			background: #ffffff; /* بدل الشفافية */
+			backdrop-filter: blur(10px);
+
+			display: flex;
+			align-items: center;
+			justify-content: center;
+
+			border: 2px solid rgba(244, 196, 48, 0.7);
+
+			box-shadow:
+				0 0 30px rgba(244, 196, 48, 0.3),
+				inset 0 0 12px rgba(255,255,255,0.15);
+		}
+
+		.logo-circle:hover {
+			transform: scale(1.05);
+			box-shadow:
+				0 0 35px rgba(244, 196, 48, 0.4),
+				inset 0 0 10px rgba(255,255,255,0.15);
+		}
+
+		.logo-circle img {
+			width: 75%;
+			height: 75%;
+			object-fit: contain;
+			display: block;
+
+			border-radius: 12px; /* يكسر حدة المربع */
+			background: transparent;
+		}
+
+		@keyframes pulse {
+			0% { transform: scale(1); }
+			50% { transform: scale(1.06); }
+			100% { transform: scale(1); }
+		}
+
+/* ================= TEXT ================= */
+h1 {
+    font-size: 34px;
+    color: #F4C430;
+    margin-bottom: 10px;
+}
+
+p {
+    max-width: 520px;
+    font-size: 16px;
+    line-height: 1.9;
+    color: #e8e8e8;
+}
+
+/* ================= LOADER ================= */
+.loader {
+    margin-top: 25px;
+    width: 200px;
+    height: 4px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.loader::before {
+    content: "";
+    display: block;
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #F4C430, #ffd86b);
+    animation: load 5s linear forwards;
+}
+
+@keyframes load {
+    to { width: 100%; }
+}
+
+/* خروج */
+.fade-out {
+    opacity: 0;
+    transition: 0.8s ease;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg">
+    <div class="gradient"></div>
+    <div class="pattern"></div>
+</div>
+
+<div class="overlay" id="screen">
+
+    <div class="logo-wrapper">
+				<div class="logo-circle">
+						<img src="logo.png" alt="logo">
+				</div>
+	</div>
+    <h1>منصة مُنْجِزْ</h1>
+
+    <p>
+        أهلاً بك في تجربة الوقف الذكي،
+        حيث تتحول الشفافية إلى تجربة مرئية واضحة ومؤثرة.
+    </p>
+
+    <div class="loader"></div>
+
+</div>
+
+<script>
+setTimeout(() => {
+    document.getElementById("screen").classList.add("fade-out");
+
+    setTimeout(() => {
+        window.location.href = "Platform-1.html";
+    }, 800);
+
+}, 5000);
+</script>
+
+</body>
+</html>

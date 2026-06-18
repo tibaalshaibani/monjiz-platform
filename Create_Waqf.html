@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إنشاء سهم وقفي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #0a2f1a 0%, #051f0f 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" opacity="0.04"><path fill="%23F4C430" d="M50,0 L61.8,38.2 L100,38.2 L69.1,61.8 L80.9,100 L50,77.2 L19.1,100 L30.9,61.8 L0,38.2 L38.2,38.2 L50,0 Z"/></svg>');
+            background-repeat: repeat;
+            background-size: 50px;
+            pointer-events: none;
+        }
+
+        /* الحاوية الرئيسية */
+        .waqf-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 48px;
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        /* الهيدر */
+        .header-waqf {
+            background: linear-gradient(135deg, #0e4b2e, #06381f);
+            padding: 25px 45px;
+            border-bottom: 4px solid #F4C430;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            color: white;
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .header-title p {
+            color: #F4C430;
+            font-size: 14px;
+        }
+
+        .badge-official {
+            background: rgba(244,196,48,0.2);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: #F4C430;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* تقدم العملية */
+        .progress-steps {
+            background: #f8faf5;
+            padding: 20px 45px;
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #e0e8dc;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #6f7c6f;
+            font-weight: 600;
+        }
+
+        .step-number {
+            width: 36px;
+            height: 36px;
+            background: #dce6d4;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+        }
+
+        .step.active .step-number {
+            background: #F4C430;
+            color: #145A32;
+        }
+
+        .step.active {
+            color: #145A32;
+        }
+
+        /* المحتوى الرئيسي */
+        .form-content {
+            padding: 40px 45px;
+        }
+
+        .form-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .form-section.active-section {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px);}
+            to { opacity: 1; transform: translateY(0);}
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #145A32;
+            margin-bottom: 30px;
+            border-right: 5px solid #F4C430;
+            padding-right: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 28px;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 700;
+            color: #2c5530;
+            font-size: 14px;
+        }
+
+        .input-group input, .input-group select, .input-group textarea {
+            padding: 14px 18px;
+            border: 2px solid #e2e8db;
+            border-radius: 20px;
+            font-family: 'Cairo';
+            font-size: 15px;
+            transition: 0.2s;
+            background: white;
+        }
+
+        .input-group input:focus, .input-group select:focus, .input-group textarea:focus {
+            border-color: #F4C430;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(244,196,48,0.2);
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #f5f7f2;
+            padding: 10px 20px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .radio-option.selected {
+            background: #F4C430;
+            color: #145A32;
+            font-weight: 600;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 20px;
+            justify-content: space-between;
+            margin-top: 40px;
+        }
+
+        .btn-next, .btn-prev, .btn-submit {
+            padding: 14px 35px;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            border: none;
+        }
+
+        .btn-next {
+            background: #145A32;
+            color: white;
+        }
+
+        .btn-next:hover {
+            background: #F4C430;
+            color: #145A32;
+        }
+
+        .btn-prev {
+            background: #ccc;
+            color: #2f4f2f;
+        }
+
+        .btn-submit {
+            background: #F4C430;
+            color: #145A32;
+            font-size: 18px;
+        }
+
+        /* ملخص الوقف */
+        .summary-box {
+            background: linear-gradient(135deg, #fef9e6, #fff7e0);
+            border-radius: 32px;
+            padding: 30px;
+            border: 1px solid #F4C430;
+            margin-top: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e9ddb0;
+        }
+
+        .toast-message {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #145A32;
+            color: #F4C430;
+            padding: 15px 35px;
+            border-radius: 60px;
+            font-weight: 700;
+            z-index: 1000;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 750px) {
+            .form-content { padding: 25px; }
+            .progress-steps { flex-direction: column; gap: 12px; }
+        }
+		
+		
+		.modal-overlay {
+			position: fixed;
+			top: 0;
+			left: 0;
+			width: 100%;
+			height: 100%;
+			background: rgba(5, 31, 15, 0.7);
+			display: none;
+			justify-content: center;
+			align-items: center;
+			z-index: 9999;
+		}
+
+		.modal-box {
+			background: linear-gradient(135deg, #ffffff, #f8faf5);
+			border-radius: 30px;
+			padding: 30px;
+			width: 90%;
+			max-width: 420px;
+			text-align: center;
+			box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+			border: 2px solid #F4C430;
+			animation: popIn 0.3s ease;
+		}
+
+		@keyframes popIn {
+			from { transform: scale(0.8); opacity: 0; }
+			to { transform: scale(1); opacity: 1; }
+		}
+
+		.modal-icon {
+			font-size: 40px;
+			color: #145A32;
+			margin-bottom: 15px;
+		}
+
+		.modal-message {
+			font-size: 16px;
+			font-weight: 600;
+			color: #1f3d2a;
+			margin-bottom: 20px;
+			line-height: 1.6;
+		}
+
+		.modal-btn {
+			background: #F4C430;
+			color: #145A32;
+			border: none;
+			padding: 10px 30px;
+			border-radius: 30px;
+			font-weight: 700;
+			cursor: pointer;
+			transition: 0.2s;
+		}
+
+		.modal-btn:hover {
+			background: #145A32;
+			color: #fff;
+		}
+		#phone {
+			direction: ltr;
+			text-align: left;
+		}
+
+		#phone::placeholder {
+			direction: rtl;
+			text-align: right;
+		}
+    </style>
+</head>
+
+<body>
+
+<div class="waqf-container">
+    <div class="header-waqf">
+        <div class="header-title">
+            <h1><i class="fas fa-file-signature"></i>إنشاء سهم وقفي</h1>
+            <p>وزارة الأوقاف والشؤون الدينية – سلطنة عمان</p>
+        </div>
+        <div class="badge-official">
+            <i class="fas fa-check-circle"></i> توثيق رسمي فوري
+        </div>
+    </div>
+
+    <div class="progress-steps">
+        <div class="step active" id="step1Label">
+            <div class="step-number">1</div>
+            <span>نوع الوقف</span>
+        </div>
+        <div class="step" id="step2Label">
+            <div class="step-number">2</div>
+            <span>قيمة الوقف</span>
+        </div>
+        <div class="step" id="step3Label">
+            <div class="step-number">3</div>
+            <span>الجهة المستفيدة</span>
+        </div>
+        <div class="step" id="step4Label">
+            <div class="step-number">4</div>
+            <span>التفاصيل والتوثيق</span>
+        </div>
+    </div>
+
+    <div class="form-content">
+        <!-- الخطوة 1: نوع الوقف -->
+        <div class="form-section active-section" id="step1">
+            <div class="section-title"> اختر نوع الوقف المناسب</div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>نوع الوقف</label>
+                    <div class="radio-group" id="waqfTypeGroup">
+                        <div class="radio-option" data-value="تعليمي">📚 تعليمي (مدارس، جامعات)</div>
+                        <div class="radio-option" data-value="صحي">🏥 صحي (مستشفيات، عيادات)</div>
+                        <div class="radio-option" data-value="مساجد">🕌 مساجد ومراكز تحفيظ</div>
+                        <div class="radio-option" data-value="مائي">💧 مائي (آبار، أفلاج)</div>
+                        <div class="radio-option" data-value="إغاثي">🤝 إغاثي (طعام، كسوة)</div>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label>هل ترغب بتوجيه المستشار الذكي؟</label>
+                    <select id="aiSuggestion">
+                        <option value="">بدون توجيه</option>
+                        <option value="تعليمي">📘 اقتراح: وقف تعليمي (الأكثر طلباً)</option>
+                        <option value="صحي">🩺 اقتراح: وقف صحي (مناطق نائية)</option>
+                        <option value="مائي">💧 اقتراح: وقف مائي (قرى محتاجة)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- الخطوة 2: قيمة الوقف -->
+        <div class="form-section" id="step2">
+            <div class="section-title"> تفاصيل الوقف المالي</div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>صيغة الوقف</label>
+                    <select id="endowmentForm">
+                        <option value="نقدي">نقدي (تبرع نقدي مباشر)</option>
+                        <option value="عقار">عقار (أرض، مبنى)</option>
+                        <option value="أسهم">أسهم وصناديق استثمارية</option>
+                        <option value="منفعة">منفعة (خدمات أو خبرات)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>قيمة الوقف / التبرع المقدر (ريال عماني)</label>
+                    <input type="number" id="waqfAmount" placeholder="مثال: 5000" required>
+                </div>
+                <div class="input-group">
+                    <label>هل ترغب في وقف مشترك (جماعي)؟</label>
+                    <select id="collectiveWaqf">
+                        <option value="فردي">وقف فردي</option>
+                        <option value="جماعي">وقف جماعي (مساهمة مع آخرين)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="summary-box">
+                <p><i class="fas fa-lightbulb"></i> <strong>مستشار الوقف الذكي:</strong> بناءً على المبلغ المدخل <span id="dynamicAdvice">يمكنك البدء بوقف تعليمي صغير أو المساهمة في وقف صحي قائم.</span></p>
+            </div>
+        </div>
+
+        <!-- الخطوة 3: الجهة المستفيدة -->
+        <div class="form-section" id="step3">
+            <div class="section-title"> تحديد مصرف الوقف (الجهة المستفيدة)</div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>الجهة المستفيدة الرئيسية</label>
+                    <select id="beneficiary">
+                        <option value="وزارة الأوقاف">وزارة الأوقاف – صندوق الوقف العام</option>
+                        <option value="هيئة التعليم">هيئة التعليم والتدريب المهني</option>
+                        <option value="المجلس الصحي العماني">المجلس الصحي العماني</option>
+                        <option value="جمعيات خيرية معتمدة">جمعيات خيرية معتمدة (عام)</option>
+                        <option value="وقف الأسرة">وقف الأسرة (لأفراد العائلة)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>توجيه إضافي (اختياري)</label>
+                    <input type="text" id="additionalDir" placeholder="مثال: مدرسة في ولاية صحم، وحدة غسيل كلى">
+                </div>
+            </div>
+        </div>
+
+        <!-- الخطوة 4: بيانات الواقف والتوثيق -->
+        <div class="form-section" id="step4">
+            <div class="section-title"> بيانات الواقف والشروط</div>
+            <div class="form-grid">
+                <div class="input-group">
+                    <label>الاسم الكامل (للواقف أو المؤسسة)</label>
+					<input type="text" id="founderName" placeholder=" مثال: فلان بن فلان الفلاني / اسم المؤسسة" required>              
+				</div>
+                <div class="input-group">
+                    <label><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                    <input type="email" id="email" placeholder="example@domain.com" autocomplete="off">
+                    <span class="error-message" id="emailError"></span>
+                </div>
+                <div class="input-group">
+					<label><i class="fas fa-phone"></i> رقم الهاتف</label>
+					<input type="tel" id="phone" placeholder="أدخل رقم هاتفك" required>
+					<span class="error-message" id="phoneError"></span>
+				</div>
+                <div class="input-group">
+                    <label>شروط وأحكام الوقف (وصية)</label>
+                    <textarea rows="3" id="conditions" placeholder="مثال: يصرف ريع الوقف على طلاب العلم أو تعطى الأولوية للأيتام...."></textarea>
+                </div>
+            </div>
+            <div class="summary-box">
+                <i class="fas fa-gavel"></i> <strong>توثيق إلكتروني:</strong> بعد إتمام الطلب سيتم إرسال عقد وقف رقمي معتمد من وزارة الأوقاف، ويمكن توقيعه إلكترونياً عبر البوابة.
+            </div>
+        </div>
+
+        <!-- ملخص شامل قبل الإرسال (يظهر تلقائياً في الخطوة 4) -->
+        <div id="fullSummary" style="margin-top: 25px;"></div>
+
+        <div class="btn-group">
+            <button class="btn-prev" id="prevBtn" style="display: none;"> <i class="fas fa-arrow-right"></i> السابق</button>
+            <button class="btn-next" id="nextBtn">التالي <i class="fas fa-arrow-left"></i></button>
+            <button class="btn-submit" id="submitBtn" style="display: none;"> <i class="fas fa-check-circle"></i> إنشاء الوقف رسمياً</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-message" id="toastMsg">✅ تم إنشاء طلب الوقف بنجاح! سيتم إرسال العقد الموثق خلال 24 ساعة.</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 4;
+
+    // متغيرات لتخزين البيانات
+    let waqfData = {
+        type: "",
+        amount: 1000,
+        endowmentForm: "نقدي",
+        collective: "فردي",
+        beneficiary: "وزارة الأوقاف",
+        founderName: "",
+        email: "",
+        phone: "",
+        conditions: ""
+    };
+
+    // تحديث اختيارات الراديو
+    function initRadios() {
+        document.querySelectorAll('.radio-option').forEach(opt => {
+            opt.addEventListener('click', function() {
+                let parent = this.parentNode;
+                parent.querySelectorAll('.radio-option').forEach(r => r.classList.remove('selected'));
+                this.classList.add('selected');
+                if(parent.id === 'waqfTypeGroup') waqfData.type = this.getAttribute('data-value');
+            });
+        });
+    }
+
+    function updateDynamicAdvice() {
+        let amount = document.getElementById('waqfAmount').value;
+        let advice = "";
+        if(amount < 500) advice = "يمكنك المساهمة في وقف جماعي أو المشاركة في مشروع إفطار صائم.";
+        else if(amount < 5000) advice = "ممتاز! يمكنك إنشاء وقف تعليمي صغير أو المساهمة في وقف صحي قائم.";
+        else advice = "يمكنك تأسيس وقف مستدام (تعليمي / صحي) باسمك كصدقة جارية.";
+        document.getElementById('dynamicAdvice').innerText = advice;
+    }
+
+    function updateSummary() {
+        let summaryHtml = `<div class="summary-box" style="margin-top:20px;"><h4 style="color:#145A32;"><i class="fas fa-file-alt"></i> ملخص إنشاء الوقف الإلكتروني</h4>
+        <div class="summary-row"><span>نوع الوقف:</span><strong>${waqfData.type || "لم يحدد بعد"}</strong></div>
+        <div class="summary-row"><span>صيغة الوقف:</span><strong>${document.getElementById('endowmentForm')?.value || "نقدي"}</strong></div>
+        <div class="summary-row"><span>قيمة الوقف:</span><strong>${document.getElementById('waqfAmount')?.value || 0} ريال عماني</strong></div>
+        <div class="summary-row"><span>نوع المشاركة:</span><strong>${document.getElementById('collectiveWaqf')?.value === 'جماعي' ? 'وقف جماعي' : 'وقف فردي'}</strong></div>
+        <div class="summary-row"><span>الجهة المستفيدة:</span><strong>${document.getElementById('beneficiary')?.options[document.getElementById('beneficiary')?.selectedIndex]?.text || ''}</strong></div>
+        <div class="summary-row"><span>الواقف:</span><strong>${document.getElementById('founderName')?.value || "لم يدخل"}</strong></div>
+        <div class="summary-row"><span>الشروط:</span><strong>${document.getElementById('conditions')?.value || "لا توجد شروط إضافية"}</strong></div>
+        </div>`;
+        document.getElementById('fullSummary').innerHTML = summaryHtml;
+    }
+
+    function showStep(step) {
+        for(let i=1; i<=totalSteps; i++) {
+            let sec = document.getElementById(`step${i}`);
+            if(sec) sec.classList.remove('active-section');
+            let stepLabel = document.getElementById(`step${i}Label`);
+            if(stepLabel) stepLabel.classList.remove('active');
+        }
+        document.getElementById(`step${step}`).classList.add('active-section');
+        document.getElementById(`step${step}Label`).classList.add('active');
+
+        document.getElementById('prevBtn').style.display = step === 1 ? 'none' : 'inline-flex';
+        document.getElementById('nextBtn').style.display = step === totalSteps ? 'none' : 'inline-flex';
+        document.getElementById('submitBtn').style.display = step === totalSteps ? 'inline-flex' : 'none';
+
+        if(step === totalSteps) {
+            // تحديث البيانات قبل العرض النهائي
+            waqfData.type = document.querySelector('#waqfTypeGroup .radio-option.selected')?.getAttribute('data-value') || "غير محدد";
+            waqfData.amount = document.getElementById('waqfAmount').value;
+            waqfData.endowmentForm = document.getElementById('endowmentForm').value;
+            waqfData.collective = document.getElementById('collectiveWaqf').value;
+            waqfData.beneficiary = document.getElementById('beneficiary').value;
+            waqfData.founderName = document.getElementById('founderName').value;
+            waqfData.email = document.getElementById('founderEmail').value;
+            waqfData.phone = document.getElementById('founderPhone').value;
+            waqfData.conditions = document.getElementById('conditions').value;
+            updateSummary();
+        }
+    }
+
+    function nextStep() {
+        // التحقق من بعض المدخلات الأساسية
+        if(currentStep === 1 && !waqfData.type) {
+            showModal("الرجاء اختيار نوع الوقف.");
+            return;
+        }
+        if(currentStep === 2) {
+            let amount = document.getElementById('waqfAmount').value;
+            if(!amount || amount <= 0) {
+                showModal("الرجاء إدخال قيمة صحيحة للوقف.");
+                return;
+            }
+        }
+        if(currentStep < totalSteps) {
+            currentStep++;
+            showStep(currentStep);
+        }
+    }
+
+    function prevStep() {
+        if(currentStep > 1) {
+            currentStep--;
+            showStep(currentStep);
+        }
+    }
+
+    function submitWaqf() {
+		if(!waqfData.type || !document.getElementById('founderName').value) {
+			showModal("يرجى إكمال جميع البيانات الأساسية (نوع الوقف والاسم).");
+			return;
+		}
+
+		console.log("تم إنشاء الوقف:", waqfData);
+
+		let toast = document.getElementById('toastMsg');
+		toast.style.display = 'block';
+
+		setTimeout(() => {
+			toast.style.display = 'none';
+		}, 4000);
+
+		showModal(
+			`تم إنشاء طلب الوقف ${waqfData.type} بنجاح. سيتم التواصل معكم لتوثيقه إلكترونياً عبر وزارة الأوقاف.`,
+			function () {
+				resetForm();
+				window.location.href = "Platform-2.html";
+			}
+		);
+	}
+	
+	function resetForm() {
+		waqfData = {
+			type: "",
+			amount: 1000,
+			endowmentForm: "نقدي",
+			collective: "فردي",
+			beneficiary: "وزارة الأوقاف",
+			founderName: "",
+			email: "",
+			phone: "",
+			conditions: ""
+		};
+
+		document.querySelectorAll('input').forEach(i => i.value = "");
+		document.querySelectorAll('textarea').forEach(t => t.value = "");
+		document.querySelectorAll('select').forEach(s => s.selectedIndex = 0);
+		document.querySelectorAll('.radio-option').forEach(r => r.classList.remove('selected'));
+
+		currentStep = 1;
+		showStep(1);
+		document.getElementById('fullSummary').innerHTML = "";
+	}
+	
+	
+
+    // أحداث الإدخال والتغيير
+    document.getElementById('waqfAmount').addEventListener('input', updateDynamicAdvice);
+    document.getElementById('nextBtn').addEventListener('click', nextStep);
+    document.getElementById('prevBtn').addEventListener('click', prevStep);
+    document.getElementById('submitBtn').addEventListener('click', submitWaqf);
+
+    // عند تغيير نوع الوقف من القائمة المنسدلة للمستشار الذكي
+    document.getElementById('aiSuggestion').addEventListener('change', function(e) {
+        let val = e.target.value;
+        if(val) {
+            let options = document.querySelectorAll('#waqfTypeGroup .radio-option');
+            options.forEach(opt => {
+                if(opt.getAttribute('data-value') === val) {
+                    opt.click();
+                }
+            });
+        }
+    });
+
+    // تحديث الملخص عند الكتابة
+    let inputsDynamic = ['founderName', 'founderEmail', 'founderPhone', 'conditions', 'endowmentForm', 'collectiveWaqf', 'beneficiary', 'waqfAmount'];
+    inputsDynamic.forEach(id => {
+        let el = document.getElementById(id);
+        if(el) el.addEventListener('input', () => { if(currentStep === totalSteps) updateSummary(); });
+        if(el && el.tagName === 'SELECT') el.addEventListener('change', () => { if(currentStep === totalSteps) updateSummary(); });
+    });
+
+    initRadios();
+    updateDynamicAdvice();
+    showStep(1);
+	
+	
+	function showModal(message, onConfirm = null) {
+		document.getElementById("modalMessage").innerText = message;
+
+		const modal = document.getElementById("customModal");
+		const btn = document.querySelector(".modal-btn");
+
+		modal.style.display = "flex";
+
+		// إعادة ضبط الزر
+		btn.onclick = function () {
+			closeModal();
+
+			if (onConfirm) onConfirm(); // تنفيذ الإجراء بعد "حسناً"
+		};
+	}
+
+	function closeModal() {
+		document.getElementById("customModal").style.display = "none";
+	}
+	
+	function validateEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    function validatePhone() {
+        let phone = phoneInput.value.trim().replace(/\s|-/g, '');
+
+        if (phone.startsWith('+968')) phone = phone.replace('+968', '');
+        else if (phone.startsWith('968')) phone = phone.replace('968', '');
+
+        if (!/^\d{8}$/.test(phone)) {
+            document.getElementById('phoneError').textContent = 'رقم الهاتف يجب أن يكون 8 أرقام';
+            phoneInput.classList.add('error');
+            return false;
+        }
+
+        phoneInput.value = '+968' + phone;
+        return true;
+    }
+</script>
+
+<div style="text-align: center; margin-top: 20px; color: #F4C43080; font-size: 13px; font-family: 'Cairo';">
+    <i class="fas fa-shield-alt"></i> خدمة إنشاء الوقف الإلكتروني – موثقة بالكامل وفق أحكام الشريعة والقوانين العمانية
+</div>
+<!-- Custom Modal -->
+<div class="modal-overlay" id="customModal">
+    <div class="modal-box">
+        <div class="modal-icon">
+            <i class="fas fa-bell"></i>
+        </div>
+        <div class="modal-message" id="modalMessage">
+            رسالة هنا
+        </div>
+        <button class="modal-btn" onclick="closeModal()">حسناً</button>
+    </div>
+</div>
+</body>
+</html>
